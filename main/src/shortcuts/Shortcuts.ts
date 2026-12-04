@@ -1,4 +1,4 @@
-import { screen, globalShortcut } from "electron";
+import { globalShortcut } from "electron";
 import { uIOhook, UiohookKey, UiohookWheelEvent } from "uiohook-napi";
 import {
   isModKey,
@@ -8,6 +8,7 @@ import {
 import { typeInChat, stashSearch } from "./text-box";
 import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { HostClipboard } from "./HostClipboard";
+import { IS_KDE_WAYLAND, tapKey } from "./InputSynth";
 import { OcrWorker } from "../vision/link-main";
 import type { ShortcutAction } from "../../../ipc/types";
 import type { Logger } from "../RemoteLogger";
@@ -17,6 +18,8 @@ import type { GameConfig } from "../host-files/GameConfig";
 import type { ServerEvents } from "../server";
 
 type UiohookKeyT = keyof typeof UiohookKey;
+
+const USE_COMPOSITOR_HOTKEYS = IS_KDE_WAYLAND;
 const UiohookToName = Object.fromEntries(
   Object.entries(UiohookKey).map(([k, v]) => [v, k]),
 );
@@ -27,6 +30,7 @@ export class Shortcuts {
   private logKeys = false;
   private areaTracker: WidgetAreaTracker;
   private clipboard: HostClipboard;
+  private handlers = new Map<string, () => void>();
 
   static async create(
     logger: Logger,
@@ -58,9 +62,15 @@ export class Shortcuts {
     this.areaTracker = new WidgetAreaTracker(server, overlay);
     this.clipboard = new HostClipboard(logger);
 
+    if (USE_COMPOSITOR_HOTKEYS) {
+      this.poeWindow.onHotkey((shortcut) =>
+        this.handleCompositorHotkey(shortcut),
+      );
+    }
+
     this.poeWindow.on("active-change", (isActive) => {
       process.nextTick(() => {
-        if (isActive === this.poeWindow.isActive) {
+        if (!USE_COMPOSITOR_HOTKEYS && isActive === this.poeWindow.isActive) {
           if (isActive) {
             this.register();
           } else {
@@ -173,13 +183,35 @@ export class Shortcuts {
         !duplicates.has(action.shortcut) ||
         action.action.type === "toggle-overlay",
     );
+
+    if (USE_COMPOSITOR_HOTKEYS) {
+      this.register(); // only builds the handlers on this platform
+      const seen = new Set<string>();
+      this.poeWindow.setShortcuts(
+        this.actions
+          .filter((a) => a.action.type !== "test-only")
+          .filter((a) => !seen.has(a.shortcut) && !!seen.add(a.shortcut))
+          .map((a) => ({ id: a.shortcut, qt: shortcutToQt(a.shortcut) })),
+      );
+    }
+  }
+
+  private handleCompositorHotkey(shortcut: string) {
+    const entry = this.actions.find((a) => a.shortcut === shortcut);
+    const handler = this.handlers.get(shortcut);
+    if (!entry || !handler) return;
+    // KWin grabs the key everywhere, so only act when it makes sense
+    const allowed =
+      this.poeWindow.isActive ||
+      (entry.action.type === "toggle-overlay" && this.overlay.isInteractable);
+    if (!allowed) return;
+    handler();
   }
 
   private register() {
+    this.handlers.clear();
     for (const entry of this.actions) {
-      const isOk = globalShortcut.register(
-        shortcutToElectron(entry.shortcut),
-        () => {
+      const handler = () => {
           if (this.logKeys) {
             this.logger.write(
               `debug [Shortcuts] Action type: ${entry.action.type}`,
@@ -215,7 +247,7 @@ export class Shortcuts {
           } else if (entry.action.type === "copy-item") {
             const { action } = entry;
 
-            const pressPosition = screen.getCursorScreenPoint();
+            const pressPosition = this.poeWindow.getCursorPoint();
 
             this.clipboard
               .readItemText()
@@ -270,7 +302,13 @@ export class Shortcuts {
               })
               .catch(() => {});
           }
-        },
+      };
+      this.handlers.set(entry.shortcut, handler);
+      if (USE_COMPOSITOR_HOTKEYS) continue;
+
+      const isOk = globalShortcut.register(
+        shortcutToElectron(entry.shortcut),
+        handler,
       );
 
       if (!isOk) {
@@ -286,6 +324,7 @@ export class Shortcuts {
   }
 
   private unregister() {
+    if (USE_COMPOSITOR_HOTKEYS) return;
     globalShortcut.unregisterAll();
   }
 }
@@ -304,6 +343,12 @@ function pressKeysToCopyItemText(
     // to "Alt + any letter". They'll work with this line, but not if it's
     // commented out.
     keys = keys.filter((key) => !pressedModKeys.includes(key));
+  }
+
+  if (USE_COMPOSITOR_HOTKEYS) {
+    // XTest events don't reach a native Wayland game; go through ydotool
+    tapKey("C", keys);
+    return;
   }
 
   for (const key of keys) {
@@ -364,5 +409,24 @@ function shortcutToElectron(shortcut: string) {
   return shortcut
     .split(" + ")
     .map((k) => KeyToElectron[k as keyof typeof KeyToElectron])
+    .join("+");
+}
+
+function shortcutToQt(shortcut: string) {
+  const map: Record<string, string> = {
+    ArrowUp: "Up",
+    ArrowDown: "Down",
+    ArrowLeft: "Left",
+    ArrowRight: "Right",
+    Enter: "Return",
+    Escape: "Esc",
+    Delete: "Del",
+    Backspace: "Backspace",
+    PageUp: "PgUp",
+    PageDown: "PgDown",
+  };
+  return shortcut
+    .split(" + ")
+    .map((k) => map[k] ?? k)
     .join("+");
 }

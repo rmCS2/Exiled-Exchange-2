@@ -1,6 +1,9 @@
+import { screen } from "electron";
 import type { BrowserWindow } from "electron";
 import { EventEmitter } from "events";
 import { OverlayController, AttachEvent } from "electron-overlay-window";
+import { WaylandTracker, HotkeyDef } from "./WaylandTracker";
+import { IS_KDE_WAYLAND } from "../shortcuts/InputSynth";
 
 export interface GameWindow {
   on: (event: "active-change", listener: (isActive: boolean) => void) => this;
@@ -8,9 +11,16 @@ export interface GameWindow {
 export class GameWindow extends EventEmitter {
   private _isActive = false;
   private _isTracking = false;
+  private wayland?: WaylandTracker;
+  private window?: BrowserWindow;
+  private attachCb?: (hasAccess: boolean | undefined) => void;
+  private hotkeyListener?: (shortcut: string) => void;
+  private pendingShortcuts: HotkeyDef[] = [];
 
   get bounds() {
-    return OverlayController.targetBounds;
+    return this.wayland
+      ? this.wayland.bounds
+      : OverlayController.targetBounds;
   }
 
   get isActive() {
@@ -31,27 +41,95 @@ export class GameWindow extends EventEmitter {
   }
 
   attach(window: BrowserWindow | undefined, title: string) {
-    if (!this._isTracking) {
-      OverlayController.events.on("focus", () => {
-        this.isActive = true;
+    if (this._isTracking) return;
+    this._isTracking = true;
+    this.window = window;
+
+    if (IS_KDE_WAYLAND) {
+      const tracker = new WaylandTracker(title);
+      this.wayland = tracker;
+      tracker.on("focus", (a: boolean) => {
+        console.log("[GameWindow] focus", a);
+        this.isActive = a;
       });
-      OverlayController.events.on("blur", () => {
-        this.isActive = false;
+      tracker.on("geometry", (r) => {
+        console.log("[GameWindow] geometry", r);
+        window?.setBounds(r);
       });
-      OverlayController.attachByTitle(window, title, {
-        hasTitleBarOnMac: true,
+      tracker.on("present", (p: boolean) => {
+        console.log("[GameWindow] present", p);
+        if (p) {
+          window?.setIgnoreMouseEvents(true);
+          window?.setAlwaysOnTop(true, "screen-saver");
+          window?.showInactive();
+          this.attachCb?.(true);
+        } else {
+          window?.hide();
+        }
       });
-      this._isTracking = true;
+      tracker.on("hotkey", (s: string) => this.hotkeyListener?.(s));
+      tracker.setShortcuts(this.pendingShortcuts);
+      tracker.start().catch((e) => {
+        console.error("[WaylandTracker] failed to start", e);
+      });
+      return;
     }
+
+    OverlayController.events.on("focus", () => {
+      this.isActive = true;
+    });
+    OverlayController.events.on("blur", () => {
+      this.isActive = false;
+    });
+    OverlayController.attachByTitle(window, title, {
+      hasTitleBarOnMac: true,
+    });
   }
 
   onAttach(cb: (hasAccess: boolean | undefined) => void) {
+    if (IS_KDE_WAYLAND) {
+      this.attachCb = cb;
+      return;
+    }
     OverlayController.events.on("attach", (e: AttachEvent) => {
       cb(e.hasAccess);
     });
   }
 
+  onHotkey(cb: (shortcut: string) => void) {
+    this.hotkeyListener = cb;
+  }
+
+  setShortcuts(list: HotkeyDef[]) {
+    this.pendingShortcuts = list;
+    this.wayland?.setShortcuts(list);
+  }
+
+  getCursorPoint() {
+    return this.wayland ? this.wayland.cursor : screen.getCursorScreenPoint();
+  }
+
+  activateOverlay() {
+    if (this.wayland) {
+      this.window?.setFocusable(true);
+      this.window?.setIgnoreMouseEvents(false);
+      this.window?.focus();
+    } else {
+      OverlayController.activateOverlay();
+    }
+  }
+
+  focusTarget() {
+    if (this.wayland) {
+      this.window?.setIgnoreMouseEvents(true);
+      this.window?.setFocusable(false);
+    } else {
+      OverlayController.focusTarget();
+    }
+  }
+
   screenshot() {
+    if (this.wayland) return Buffer.alloc(0); // OCR not supported on Wayland
     return OverlayController.screenshot();
   }
 }

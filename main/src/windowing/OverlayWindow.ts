@@ -1,17 +1,16 @@
 import path from "path";
 import { BrowserWindow, dialog, shell, Menu } from "electron";
-import {
-  OverlayController,
-  OVERLAY_WINDOW_OPTS,
-} from "electron-overlay-window";
+import { OVERLAY_WINDOW_OPTS } from "electron-overlay-window";
 import type { ServerEvents } from "../server";
 import type { Logger } from "../RemoteLogger";
 import type { GameWindow } from "./GameWindow";
+import { InputProxy } from "./InputProxy";
 
 export class OverlayWindow {
   public isInteractable = false;
   public wasUsedRecently = true;
   private window?: BrowserWindow;
+  private inputProxy?: InputProxy;
   private overlayKey: string = "Shift + Space";
   private isOverlayKeyUsed = false;
   private shouldShowOverlay = true;
@@ -43,6 +42,9 @@ export class OverlayWindow {
     this.window = new BrowserWindow({
       icon: path.join(__dirname, process.env.STATIC!, "icon.png"),
       ...OVERLAY_WINDOW_OPTS,
+      ...(process.platform === "linux"
+        ? { focusable: false, skipTaskbar: true, hasShadow: false }
+        : {}),
       width: 800,
       height: 600,
       webPreferences: {
@@ -61,6 +63,13 @@ export class OverlayWindow {
     );
 
     this.window.webContents.on("before-input-event", this.handleExtraCommands);
+    if (process.platform === "linux") {
+      this.inputProxy = new InputProxy();
+      this.inputProxy.webContents.on(
+        "before-input-event",
+        this.handleExtraCommands,
+      );
+    }
     this.window.webContents.on(
       "did-attach-webview",
       (_, webviewWebContents) => {
@@ -97,7 +106,8 @@ export class OverlayWindow {
 
       this.onOverlayActive();
 
-      OverlayController.activateOverlay();
+      this.poeWindow.activateOverlay();
+      this.inputProxy?.show();
       this.poeWindow.isActive = false;
     }
   };
@@ -105,7 +115,8 @@ export class OverlayWindow {
   assertGameActive = () => {
     if (this.isInteractable) {
       this.isInteractable = false;
-      OverlayController.focusTarget();
+      this.inputProxy?.hide();
+      this.poeWindow.focusTarget();
       this.poeWindow.isActive = true;
 
       this.onGameActive();
@@ -192,6 +203,7 @@ export class OverlayWindow {
   private handlePoeWindowActiveChange = (isActive: boolean) => {
     if (isActive && this.isInteractable) {
       this.isInteractable = false;
+      this.inputProxy?.hide();
     }
     this.server.sendEventTo("broadcast", {
       name: "MAIN->OVERLAY::focus-change",
