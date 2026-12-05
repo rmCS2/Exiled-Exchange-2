@@ -2,8 +2,10 @@ import { screen } from "electron";
 import type { BrowserWindow } from "electron";
 import { EventEmitter } from "events";
 import { OverlayController, AttachEvent } from "electron-overlay-window";
-import { WaylandTracker, HotkeyDef } from "./WaylandTracker";
-import { IS_KDE_WAYLAND } from "../shortcuts/InputSynth";
+import type { HotkeyDef } from "./WaylandTracker";
+import { createCompositorTracker } from "./CompositorTracker";
+import type { CompositorTracker } from "./CompositorTracker";
+import { IS_WAYLAND_HOST } from "../shortcuts/InputSynth";
 
 export interface GameWindow {
   on: (event: "active-change", listener: (isActive: boolean) => void) => this;
@@ -11,7 +13,7 @@ export interface GameWindow {
 export class GameWindow extends EventEmitter {
   private _isActive = false;
   private _isTracking = false;
-  private wayland?: WaylandTracker;
+  private wayland?: CompositorTracker;
   private window?: BrowserWindow;
   private attachCb?: (hasAccess: boolean | undefined) => void;
   private hotkeyListener?: (shortcut: string) => void;
@@ -45,8 +47,8 @@ export class GameWindow extends EventEmitter {
     this._isTracking = true;
     this.window = window;
 
-    if (IS_KDE_WAYLAND) {
-      const tracker = new WaylandTracker(title);
+    const tracker = createCompositorTracker(title);
+    if (tracker) {
       this.wayland = tracker;
       tracker.on("focus", (a: boolean) => {
         console.log("[GameWindow] focus", a);
@@ -70,7 +72,7 @@ export class GameWindow extends EventEmitter {
       tracker.on("hotkey", (s: string) => this.hotkeyListener?.(s));
       tracker.setShortcuts(this.pendingShortcuts);
       tracker.start().catch((e) => {
-        console.error("[WaylandTracker] failed to start", e);
+        console.error("[CompositorTracker] failed to start", e);
       });
       return;
     }
@@ -87,7 +89,7 @@ export class GameWindow extends EventEmitter {
   }
 
   onAttach(cb: (hasAccess: boolean | undefined) => void) {
-    if (IS_KDE_WAYLAND) {
+    if (IS_WAYLAND_HOST) {
       this.attachCb = cb;
       return;
     }
