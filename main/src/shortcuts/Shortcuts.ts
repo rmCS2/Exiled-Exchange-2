@@ -104,10 +104,12 @@ export class Shortcuts {
       if (!e.ctrlKey || !this.poeWindow.isActive || !this.stashScroll) return;
 
       if (!isStashArea(e, this.poeWindow)) {
-        if (e.rotation > 0) {
-          uIOhook.keyTap(UiohookKey.ArrowRight);
-        } else if (e.rotation < 0) {
-          uIOhook.keyTap(UiohookKey.ArrowLeft);
+        const arrow = e.rotation > 0 ? "ArrowRight" : "ArrowLeft";
+        if (e.rotation === 0) return;
+        if (IS_LABWC_WAYLAND) {
+          void tapKey(arrow, []);
+        } else {
+          uIOhook.keyTap(UiohookKey[arrow]);
         }
       }
     });
@@ -218,7 +220,13 @@ export class Shortcuts {
             );
           }
 
-          if (entry.keepModKeys) {
+          // On labwc the hotkeys are read passively from evdev, so nothing was
+          // grabbed and there is nothing to release. uIOhook's synthetic keys
+          // would also crash the process there (XSelectInput on the X focus
+          // window, which is PointerRoot when no X11 client has focus).
+          if (IS_LABWC_WAYLAND) {
+            // nothing to do
+          } else if (entry.keepModKeys) {
             const nonModKey = entry.shortcut
               .split(" + ")
               .filter((key) => !isModKey(key))[0];
