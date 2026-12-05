@@ -107,6 +107,16 @@ export class GameWindow extends EventEmitter {
     this.wayland?.setShortcuts(list);
   }
 
+  /** Modifier released (compositor backends that can see raw keys only). */
+  onModifierUp(cb: (name: string) => void) {
+    this.wayland?.on("modifier-up", cb);
+  }
+
+  /** undefined when the backend can't tell. */
+  isModifierHeld(name: string): boolean | undefined {
+    return this.wayland?.isModifierHeld?.(name);
+  }
+
   getCursorPoint() {
     return this.wayland ? this.wayland.cursor : screen.getCursorScreenPoint();
   }
@@ -125,6 +135,7 @@ export class GameWindow extends EventEmitter {
     if (this.wayland) {
       this.window?.setIgnoreMouseEvents(true);
       this.window?.setFocusable(false);
+      this.wayland.focusGame?.();
     } else {
       OverlayController.focusTarget();
     }

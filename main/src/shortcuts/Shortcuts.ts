@@ -59,7 +59,7 @@ export class Shortcuts {
     private server: ServerEvents,
     private ocrWorker: OcrWorker,
   ) {
-    this.areaTracker = new WidgetAreaTracker(server, overlay);
+    this.areaTracker = new WidgetAreaTracker(server, overlay, poeWindow);
     this.clipboard = new HostClipboard(logger);
 
     if (USE_COMPOSITOR_HOTKEYS) {

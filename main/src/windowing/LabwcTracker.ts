@@ -36,6 +36,26 @@ export class LabwcTracker extends EventEmitter implements CompositorTracker {
       console.log("[LabwcTracker] hotkey", id);
       this.emit("hotkey", id);
     });
+    this.evdev.on("modifier-up", (name: string) => {
+      this.emit("modifier-up", name);
+    });
+  }
+
+  isModifierHeld(name: string): boolean {
+    return this.evdev.isModifierHeld(name);
+  }
+
+  // Closing the overlay does not hand keyboard focus back on its own here,
+  // so ask the compositor to focus the game.
+  focusGame() {
+    execFile(
+      "wlrctl",
+      ["toplevel", "focus", `app_id:${POE_APP_ID}`],
+      { timeout: 1000 },
+      (err) => {
+        if (err) console.error("[LabwcTracker] focusGame failed:", err.message);
+      },
+    );
   }
 
   setShortcuts(list: HotkeyDef[]) {

@@ -152,9 +152,20 @@ export class EvdevHotkeys extends EventEmitter {
     });
   }
 
+  /** True while any physical key of this modifier ("Ctrl", "Shift", ...) is down. */
+  isModifierHeld(name: string): boolean {
+    for (const d of this.devices.values()) {
+      for (const k of d.held) if (MODIFIER_CODES[k] === name) return true;
+    }
+    return false;
+  }
+
   private onKey(dev: Device, code: number, value: number) {
     if (value === 0) {
       dev.held.delete(code);
+      const mod = MODIFIER_CODES[code];
+      // emitted once the last key of that modifier (left or right) is up
+      if (mod && !this.isModifierHeld(mod)) this.emit("modifier-up", mod);
       return;
     }
     if (value !== 1) return; // ignore auto-repeat (2)
