@@ -1,6 +1,6 @@
 import { uIOhook, UiohookKey as Key } from "uiohook-napi";
 import process from "process";
-import { IS_KDE_WAYLAND, tapKey, sleep } from "./InputSynth";
+import { IS_WAYLAND_HOST, tapKey, sleep } from "./InputSynth";
 import type { HostClipboard } from "./HostClipboard";
 import type { OverlayWindow } from "../windowing/OverlayWindow";
 
@@ -21,7 +21,7 @@ const CHAT_KEY_DELAY = 0;
 type KeyName = keyof typeof Key;
 
 function tap(name: KeyName, mods: KeyName[] = []) {
-  if (IS_KDE_WAYLAND) {
+  if (IS_WAYLAND_HOST) {
     void tapKey(String(name), mods.map(String), CHAT_KEY_DELAY);
   } else {
     uIOhook.keyTap(
@@ -66,7 +66,7 @@ export function typeInChat(
       tap("Enter");
       // On Wayland/Proton the chat closes by itself after sending, so the
       // "restore last chat" sequence would re-send the message.
-      if (!IS_KDE_WAYLAND) {
+      if (!IS_WAYLAND_HOST) {
         tap("Enter");
         tap("ArrowUp");
         tap("ArrowUp");
@@ -90,7 +90,7 @@ export function stashSearch(
       tap("V", [process.platform === "darwin" ? "Meta" : "Ctrl"]);
       tap("Enter");
     };
-    if (IS_KDE_WAYLAND) {
+    if (IS_WAYLAND_HOST) {
       // give focus a moment to return to the game first
       void sleep(100).then(run);
     } else {

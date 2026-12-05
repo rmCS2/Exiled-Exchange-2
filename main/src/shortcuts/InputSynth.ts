@@ -1,10 +1,36 @@
 import { spawn, ChildProcess } from "child_process";
 import fs from "fs";
 
-export const IS_KDE_WAYLAND =
-  process.platform === "linux" &&
-  !!process.env.WAYLAND_DISPLAY &&
-  (process.env.XDG_CURRENT_DESKTOP || "").toUpperCase().includes("KDE");
+export type WaylandBackend = "kde" | "labwc" | null;
+
+function detectWaylandBackend(): WaylandBackend {
+  if (process.platform !== "linux" || !process.env.WAYLAND_DISPLAY) return null;
+
+  // Manual override, e.g. EE2_WAYLAND_BACKEND=labwc (or "none" to disable)
+  const forced = (process.env.EE2_WAYLAND_BACKEND || "").toLowerCase();
+  if (forced === "kde" || forced === "labwc") return forced;
+  if (forced === "none") return null;
+
+  // KDE detection is unchanged from the original wayland-support branch.
+  if ((process.env.XDG_CURRENT_DESKTOP || "").toUpperCase().includes("KDE")) {
+    return "kde";
+  }
+  const desktop = [
+    process.env.XDG_CURRENT_DESKTOP,
+    process.env.XDG_SESSION_DESKTOP,
+  ]
+    .join(":")
+    .toUpperCase();
+  if (desktop.includes("TESSEL") || desktop.includes("LABWC")) return "labwc";
+  return null;
+}
+
+export const WAYLAND_BACKEND = detectWaylandBackend();
+export const IS_KDE_WAYLAND = WAYLAND_BACKEND === "kde";
+export const IS_LABWC_WAYLAND = WAYLAND_BACKEND === "labwc";
+// Any supported Wayland desktop: use for things that don't depend on the
+// compositor (Wayland clipboard, ydotool input).
+export const IS_WAYLAND_HOST = WAYLAND_BACKEND !== null;
 
 // Linux input-event codes (linux/input-event-codes.h)
 const NAME_TO_EVDEV: Record<string, number> = {
@@ -192,4 +218,4 @@ export function tapKey(
 }
 
 // Start the helper at launch so the first command isn't delayed by Python startup
-if (IS_KDE_WAYLAND) getHelper();
+if (IS_WAYLAND_HOST) getHelper();
