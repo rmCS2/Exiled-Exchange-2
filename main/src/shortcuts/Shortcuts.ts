@@ -8,7 +8,7 @@ import {
 import { typeInChat, stashSearch } from "./text-box";
 import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { HostClipboard } from "./HostClipboard";
-import { IS_KDE_WAYLAND, tapKey } from "./InputSynth";
+import { IS_KDE_WAYLAND, IS_LABWC_WAYLAND, tapKey } from "./InputSynth";
 import { OcrWorker } from "../vision/link-main";
 import type { ShortcutAction } from "../../../ipc/types";
 import type { Logger } from "../RemoteLogger";
@@ -19,7 +19,7 @@ import type { ServerEvents } from "../server";
 
 type UiohookKeyT = keyof typeof UiohookKey;
 
-const USE_COMPOSITOR_HOTKEYS = IS_KDE_WAYLAND;
+const USE_COMPOSITOR_HOTKEYS = IS_KDE_WAYLAND || IS_LABWC_WAYLAND;
 const UiohookToName = Object.fromEntries(
   Object.entries(UiohookKey).map(([k, v]) => [v, k]),
 );

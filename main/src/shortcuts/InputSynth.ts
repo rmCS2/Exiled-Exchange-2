@@ -33,7 +33,7 @@ export const IS_LABWC_WAYLAND = WAYLAND_BACKEND === "labwc";
 export const IS_WAYLAND_HOST = WAYLAND_BACKEND !== null;
 
 // Linux input-event codes (linux/input-event-codes.h)
-const NAME_TO_EVDEV: Record<string, number> = {
+export const NAME_TO_EVDEV: Record<string, number> = {
   Ctrl: 29, Shift: 42, Alt: 56, Meta: 125,
   Escape: 1, Enter: 28, Space: 57, Tab: 15, Backspace: 14, Delete: 111,
   Home: 102, End: 107, PageUp: 104, PageDown: 109,

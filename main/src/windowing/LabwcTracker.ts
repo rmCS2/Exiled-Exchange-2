@@ -3,6 +3,7 @@ import { execFile } from "child_process";
 import { app, screen } from "electron";
 import type { Rect, HotkeyDef } from "./WaylandTracker";
 import type { CompositorTracker } from "./CompositorTracker";
+import { EvdevHotkeys } from "../shortcuts/EvdevHotkeys";
 
 // Proton reports PoE2 with this app-id. Override with EE2_POE_APP_ID if needed.
 const POE_APP_ID = process.env.EE2_POE_APP_ID || "steam_app_2694490";
@@ -11,9 +12,10 @@ const POLL_MS = 250;
 /**
  * Tracker for labwc / Tessel (wlroots).
  *
- * Step 3 (this version): focus/presence by polling `wlrctl`.
+ * Focus/presence: polling `wlrctl`.
+ * Hotkeys: passive evdev listener (EvdevHotkeys). Shortcuts.ts decides whether
+ * to act on them (only while the game is focused).
  * Planned:
- *  - hotkeys: passive evdev listener, only reported while the game is focused
  *  - cursor position near the item
  *  - replace polling with a wlr-foreign-toplevel helper if polling isn't good enough
  */
@@ -23,22 +25,27 @@ export class LabwcTracker extends EventEmitter implements CompositorTracker {
   isPresent = false;
   cursor = { x: 0, y: 0 };
 
-  private shortcuts: HotkeyDef[] = [];
+  private evdev = new EvdevHotkeys();
   private timer?: NodeJS.Timeout;
   private stopped = false;
   private warnedMissing = false;
 
   constructor(private title: string) {
     super();
+    this.evdev.on("hotkey", (id: string) => {
+      console.log("[LabwcTracker] hotkey", id);
+      this.emit("hotkey", id);
+    });
   }
 
   setShortcuts(list: HotkeyDef[]) {
-    this.shortcuts = list;
-    console.log(`[LabwcTracker] ${list.length} hotkeys set (not active yet)`);
+    this.evdev.setShortcuts(list);
+    console.log(`[LabwcTracker] ${list.length} hotkeys set`);
   }
 
   async start() {
     this.stopped = false;
+    this.evdev.start();
     app.once("will-quit", () => {
       this.stop();
     });
@@ -50,6 +57,7 @@ export class LabwcTracker extends EventEmitter implements CompositorTracker {
 
   stop() {
     this.stopped = true;
+    this.evdev.stop();
     if (this.timer) clearTimeout(this.timer);
   }
 
