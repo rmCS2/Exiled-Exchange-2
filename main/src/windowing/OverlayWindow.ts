@@ -5,7 +5,7 @@ import type { ServerEvents } from "../server";
 import type { Logger } from "../RemoteLogger";
 import type { GameWindow } from "./GameWindow";
 import { InputProxy } from "./InputProxy";
-import { IS_KDE_WAYLAND } from "../shortcuts/InputSynth";
+import { IS_KDE_WAYLAND, IS_LABWC_WAYLAND } from "../shortcuts/InputSynth";
 
 export class OverlayWindow {
   public isInteractable = false;
@@ -43,7 +43,7 @@ export class OverlayWindow {
     this.window = new BrowserWindow({
       icon: path.join(__dirname, process.env.STATIC!, "icon.png"),
       ...OVERLAY_WINDOW_OPTS,
-      ...(IS_KDE_WAYLAND
+      ...(IS_KDE_WAYLAND || IS_LABWC_WAYLAND
         ? { focusable: false, skipTaskbar: true, hasShadow: false }
         : {}),
       width: 800,

@@ -260,6 +260,12 @@ export class Shortcuts {
             this.clipboard
               .readItemText()
               .then((clipboard) => {
+                if (IS_LABWC_WAYLAND) {
+                  console.log(
+                    `[Shortcuts] copy-item: clipboard ${clipboard.length} chars, popup at`,
+                    pressPosition,
+                  );
+                }
                 this.areaTracker.removeListeners();
                 this.server.sendEventTo("last-active", {
                   name: "MAIN->CLIENT::item-text",
@@ -274,7 +280,11 @@ export class Shortcuts {
                   this.overlay.assertOverlayActive();
                 }
               })
-              .catch(() => {});
+              .catch((e) => {
+                if (IS_LABWC_WAYLAND) {
+                  console.log("[Shortcuts] copy-item failed:", e);
+                }
+              });
 
             pressKeysToCopyItemText(
               entry.keepModKeys
