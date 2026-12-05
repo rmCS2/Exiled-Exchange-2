@@ -22,7 +22,7 @@ type KeyName = keyof typeof Key;
 
 function tap(name: KeyName, mods: KeyName[] = []) {
   if (IS_KDE_WAYLAND) {
-    void tapKey(name, mods, CHAT_KEY_DELAY);
+    void tapKey(String(name), mods.map(String), CHAT_KEY_DELAY);
   } else {
     uIOhook.keyTap(
       Key[name],

@@ -1,5 +1,8 @@
 publish:
-  - "github"
+  - provider: github
+    owner: rmCS2
+    repo: Exiled-Exchange-2
+    releaseType: release
 productName: "Exiled Exchange 2"
 npmRebuild: false
 files:
@@ -31,3 +34,5 @@ mac:
 appImage:
   executableArgs:
     - "--sandbox"
+    - "--no-updates"
+    - "--ozone-platform=x11"
