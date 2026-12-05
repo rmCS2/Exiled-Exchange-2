@@ -14,6 +14,7 @@ export class GameWindow extends EventEmitter {
   private _isActive = false;
   private _isTracking = false;
   private wayland?: CompositorTracker;
+  private modifierUpListeners: Array<(name: string) => void> = [];
   private window?: BrowserWindow;
   private attachCb?: (hasAccess: boolean | undefined) => void;
   private hotkeyListener?: (shortcut: string) => void;
@@ -70,6 +71,9 @@ export class GameWindow extends EventEmitter {
         }
       });
       tracker.on("hotkey", (s: string) => this.hotkeyListener?.(s));
+      tracker.on("modifier-up", (name: string) => {
+        for (const cb of this.modifierUpListeners) cb(name);
+      });
       tracker.setShortcuts(this.pendingShortcuts);
       tracker.start().catch((e) => {
         console.error("[CompositorTracker] failed to start", e);
@@ -109,7 +113,8 @@ export class GameWindow extends EventEmitter {
 
   /** Modifier released (compositor backends that can see raw keys only). */
   onModifierUp(cb: (name: string) => void) {
-    this.wayland?.on("modifier-up", cb);
+    // registered before attach() creates the tracker, so keep a list
+    this.modifierUpListeners.push(cb);
   }
 
   /** undefined when the backend can't tell. */

@@ -20,7 +20,10 @@ export class WidgetAreaTracker {
   ) {
     if (IS_LABWC_WAYLAND) {
       this.poeWindow?.onModifierUp((name) => {
-        if (this.holdTracking && name === this.holdKey) this.closeOnRelease();
+        if (this.holdTracking && name === this.holdKey) {
+          console.log(`[WidgetAreaTracker] ${name} released, closing popup`);
+          this.closeOnRelease();
+        }
       });
     }
     this.server.onEventAnyClient("OVERLAY->MAIN::track-area", (opts) => {
@@ -29,8 +32,12 @@ export class WidgetAreaTracker {
       if (IS_LABWC_WAYLAND) {
         this.removeListeners();
         this.holdTracking = true;
+        const held = this.poeWindow?.isModifierHeld(this.holdKey);
+        console.log(
+          `[WidgetAreaTracker] popup tracked, hold key ${this.holdKey} held: ${String(held)}`,
+        );
         // already released by the time the popup arrived: close right away
-        if (this.poeWindow?.isModifierHeld(this.holdKey) === false) {
+        if (held === false) {
           this.closeOnRelease();
         }
         return;
