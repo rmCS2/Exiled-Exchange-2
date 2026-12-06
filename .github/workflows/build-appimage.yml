@@ -2,8 +2,9 @@ name: Build AppImage
 
 on:
   push:
-    branches: [wayland-support]
+    branches: [wayland-support, tessel-support]
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
