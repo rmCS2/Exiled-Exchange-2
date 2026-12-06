@@ -1,8 +1,6 @@
 import { EventEmitter } from "events";
 import { execFile } from "child_process";
 import { app, screen } from "electron";
-import { uIOhook } from "uiohook-napi";
-import type { UiohookMouseEvent } from "uiohook-napi";
 import type { Rect, HotkeyDef } from "./WaylandTracker";
 import type { CompositorTracker } from "./CompositorTracker";
 import { EvdevHotkeys } from "../shortcuts/EvdevHotkeys";
@@ -15,6 +13,7 @@ const FALLBACK_X = process.env.EE2_POPUP_SIDE === "left" ? 0.25 : 0.75;
 // Proton reports PoE2 with this app-id. Override with EE2_POE_APP_ID if needed.
 const POE_APP_ID = process.env.EE2_POE_APP_ID || "steam_app_2694490";
 const POLL_MS = 250;
+const POLL_IDLE_MS = 1000; // game not running: no need to check often
 
 /**
  * Tracker for labwc / Tessel (wlroots).
@@ -33,23 +32,6 @@ export class LabwcTracker extends EventEmitter implements CompositorTracker {
   cursor = { x: 0, y: 0 };
 
   private evdev = new EvdevHotkeys();
-  private cursorKnown = false;
-
-  // The game runs under XWayland, which reports the pointer position (global
-  // layout coordinates) while the pointer is over the game. uIOhook sees those
-  // events, so use them as the cursor position for popup placement.
-  private onMouse = (e: UiohookMouseEvent) => {
-    const b = this.bounds;
-    if (
-      b.width > 0 &&
-      (e.x < b.x || e.y < b.y || e.x >= b.x + b.width || e.y >= b.y + b.height)
-    ) {
-      return; // outside the output we cover: not trustworthy
-    }
-    if (!this.cursorKnown) debugLog("[LabwcTracker] pointer tracking active");
-    this.cursorKnown = true;
-    this.cursor = { x: e.x, y: e.y };
-  };
 
   private timer?: NodeJS.Timeout;
   private stopped = false;
@@ -91,8 +73,6 @@ export class LabwcTracker extends EventEmitter implements CompositorTracker {
   async start() {
     this.stopped = false;
     this.evdev.start();
-    uIOhook.on("mousemove", this.onMouse);
-    uIOhook.on("mousedown", this.onMouse);
     app.once("will-quit", () => {
       this.stop();
     });
@@ -105,8 +85,6 @@ export class LabwcTracker extends EventEmitter implements CompositorTracker {
   stop() {
     this.stopped = true;
     this.evdev.stop();
-    uIOhook.removeListener("mousemove", this.onMouse);
-    uIOhook.removeListener("mousedown", this.onMouse);
     if (this.timer) clearTimeout(this.timer);
   }
 
@@ -136,10 +114,13 @@ export class LabwcTracker extends EventEmitter implements CompositorTracker {
   private async poll() {
     if (this.stopped) return;
     try {
-      const present = await this.wlrctlFind(`app_id:${POE_APP_ID}`);
-      const focused = present
-        ? await this.wlrctlFind(`app_id:${POE_APP_ID}`, "state:focused")
-        : false;
+      // One process while the game is focused (the common case), two otherwise.
+      const focused = await this.wlrctlFind(
+        `app_id:${POE_APP_ID}`,
+        "state:focused",
+      );
+      const present =
+        focused || (await this.wlrctlFind(`app_id:${POE_APP_ID}`));
       this.apply(present, focused);
     } catch {
       if (!this.warnedMissing) {
@@ -150,9 +131,12 @@ export class LabwcTracker extends EventEmitter implements CompositorTracker {
       }
     }
     if (!this.stopped) {
-      this.timer = setTimeout(() => {
-        this.poll().catch(() => {});
-      }, POLL_MS);
+      this.timer = setTimeout(
+        () => {
+          this.poll().catch(() => {});
+        },
+        this.isPresent ? POLL_MS : POLL_IDLE_MS,
+      );
     }
   }
 
@@ -162,14 +146,12 @@ export class LabwcTracker extends EventEmitter implements CompositorTracker {
       // Order matches the KDE tracker: geometry, then present.
       const b = screen.getPrimaryDisplay().bounds;
       this.bounds = { x: b.x, y: b.y, width: b.width, height: b.height };
-      // Until the pointer has been seen: the price check picks its side
-      // (inventory = right, stash = left) from which half the cursor is in.
-      if (!this.cursorKnown) {
-        this.cursor = {
-          x: Math.round(b.x + b.width * FALLBACK_X),
-          y: Math.round(b.y + b.height / 2),
-        };
-      }
+      // The cursor position is unknown: the price check picks its side
+      // (inventory = right, stash = left) from which half it is in.
+      this.cursor = {
+        x: Math.round(b.x + b.width * FALLBACK_X),
+        y: Math.round(b.y + b.height / 2),
+      };
       this.emit("geometry", this.bounds);
       this.isPresent = true;
       this.emit("present", true);
