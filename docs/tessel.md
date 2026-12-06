@@ -51,8 +51,10 @@ Merge the `<windowRule>` into an existing `<windowRules>` block if you have one.
 - **Hotkeys are not blocked.** They are read passively from evdev, so the game
   also receives them. Pick hotkeys that are not bound in PoE2 (with WASD
   movement, the default Ctrl+D moves the character).
-- The price check popup opens at the centre of the screen, not at the cursor
-  (Tessel offers no way to read the cursor position).
+- The popup position comes from the pointer position XWayland reports while the
+  pointer is over the game (via uIOhook). Until the mouse has moved once it
+  opens at the centre of the screen. Tessel itself offers no way to query the
+  cursor.
 - The overlay covers the primary display; the game's own position is not read.
 - OCR/screenshots are not supported on Wayland.
 - Releasing the hold key closes the popup. Moving the mouse into it with the

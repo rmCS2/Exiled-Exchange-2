@@ -1,6 +1,8 @@
 import { EventEmitter } from "events";
 import { execFile } from "child_process";
 import { app, screen } from "electron";
+import { uIOhook } from "uiohook-napi";
+import type { UiohookMouseEvent } from "uiohook-napi";
 import type { Rect, HotkeyDef } from "./WaylandTracker";
 import type { CompositorTracker } from "./CompositorTracker";
 import { EvdevHotkeys } from "../shortcuts/EvdevHotkeys";
@@ -27,6 +29,24 @@ export class LabwcTracker extends EventEmitter implements CompositorTracker {
   cursor = { x: 0, y: 0 };
 
   private evdev = new EvdevHotkeys();
+  private cursorKnown = false;
+
+  // The game runs under XWayland, which reports the pointer position (global
+  // layout coordinates) while the pointer is over the game. uIOhook sees those
+  // events, so use them as the cursor position for popup placement.
+  private onMouse = (e: UiohookMouseEvent) => {
+    const b = this.bounds;
+    if (
+      b.width > 0 &&
+      (e.x < b.x || e.y < b.y || e.x >= b.x + b.width || e.y >= b.y + b.height)
+    ) {
+      return; // outside the output we cover: not trustworthy
+    }
+    if (!this.cursorKnown) debugLog("[LabwcTracker] pointer tracking active");
+    this.cursorKnown = true;
+    this.cursor = { x: e.x, y: e.y };
+  };
+
   private timer?: NodeJS.Timeout;
   private stopped = false;
   private warnedMissing = false;
@@ -67,6 +87,8 @@ export class LabwcTracker extends EventEmitter implements CompositorTracker {
   async start() {
     this.stopped = false;
     this.evdev.start();
+    uIOhook.on("mousemove", this.onMouse);
+    uIOhook.on("mousedown", this.onMouse);
     app.once("will-quit", () => {
       this.stop();
     });
@@ -79,6 +101,8 @@ export class LabwcTracker extends EventEmitter implements CompositorTracker {
   stop() {
     this.stopped = true;
     this.evdev.stop();
+    uIOhook.removeListener("mousemove", this.onMouse);
+    uIOhook.removeListener("mousedown", this.onMouse);
     if (this.timer) clearTimeout(this.timer);
   }
 
@@ -134,11 +158,13 @@ export class LabwcTracker extends EventEmitter implements CompositorTracker {
       // Order matches the KDE tracker: geometry, then present.
       const b = screen.getPrimaryDisplay().bounds;
       this.bounds = { x: b.x, y: b.y, width: b.width, height: b.height };
-      // Placeholder until step 5: popup opens at the centre of the output.
-      this.cursor = {
-        x: Math.round(b.x + b.width / 2),
-        y: Math.round(b.y + b.height / 2),
-      };
+      // Until the pointer has been seen, the popup opens at the centre.
+      if (!this.cursorKnown) {
+        this.cursor = {
+          x: Math.round(b.x + b.width / 2),
+          y: Math.round(b.y + b.height / 2),
+        };
+      }
       this.emit("geometry", this.bounds);
       this.isPresent = true;
       this.emit("present", true);
