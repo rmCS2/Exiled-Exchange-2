@@ -68,6 +68,11 @@ Merge the `<windowRule>` into an existing `<windowRules>` block if you have one.
 - `EE2_POE_APP_ID` overrides the game's app-id (default `steam_app_2694490`).
 - `EE2_WAYLAND_BACKEND=labwc|kde|none` overrides desktop detection.
 - Dev mode (`npm run dev`) does not save settings; use the AppImage.
+- EE2 forces a device scale factor of 1 on Tessel. Without it Chromium picked up
+  the session's font DPI (1.09375 here) and drew the overlay about 9% too large,
+  so the price check overlapped the inventory. The UI is now 9% smaller than
+  before: raise the font size in the settings (about 17 instead of 16) if you
+  want it as big as it was.
 
 ## Notes for developers
 

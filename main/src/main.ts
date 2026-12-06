@@ -16,6 +16,7 @@ import { GameLogWatcher } from "./host-files/GameLogWatcher";
 import { HttpProxy } from "./proxy";
 import { installExtension, VUEJS_DEVTOOLS } from "electron-devtools-installer";
 import { FileWriter } from "./host-files/FileWriter";
+import { IS_LABWC_WAYLAND } from "./shortcuts/InputSynth";
 
 if (!app.requestSingleInstanceLock()) {
   app.exit();
@@ -23,6 +24,13 @@ if (!app.requestSingleInstanceLock()) {
 
 if (process.platform !== "darwin") {
   app.disableHardwareAcceleration();
+}
+
+// On Tessel the session's font DPI (e.g. 105/96 = 1.09375) becomes Chromium's
+// device scale factor, so the overlay is drawn larger than the screen and
+// everything lands too far right and down. Force 1:1 pixels.
+if (IS_LABWC_WAYLAND) {
+  app.commandLine.appendSwitch("force-device-scale-factor", "1");
 }
 app.enableSandbox();
 let tray: AppTray;
