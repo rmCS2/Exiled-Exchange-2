@@ -31,6 +31,14 @@ if (process.platform !== "darwin") {
 // everything lands too far right and down. Force 1:1 pixels.
 if (IS_LABWC_WAYLAND) {
   app.commandLine.appendSwitch("force-device-scale-factor", "1");
+
+  // Run the GPU and network services inside the main process instead of as two
+  // extra processes (saves a few tens of MB). Set EE2_SEPARATE_PROCESSES=1 to
+  // turn this off if it causes flicker or crashes.
+  if (!process.env.EE2_SEPARATE_PROCESSES) {
+    app.commandLine.appendSwitch("in-process-gpu");
+    app.commandLine.appendSwitch("enable-features", "NetworkServiceInProcess2");
+  }
 }
 app.enableSandbox();
 let tray: AppTray;
