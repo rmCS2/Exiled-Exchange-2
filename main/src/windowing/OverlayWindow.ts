@@ -126,7 +126,17 @@ export class OverlayWindow {
     }
   };
 
+  // On labwc one physical Shift+Space reaches us twice: from the evdev
+  // listener and from the focused overlay window's own key handler. Ignore the
+  // second toggle so the overlay doesn't close and immediately reopen.
+  private lastToggleAt = 0;
+
   toggleActiveState = () => {
+    if (IS_LABWC_WAYLAND) {
+      const now = Date.now();
+      if (now - this.lastToggleAt < 300) return;
+      this.lastToggleAt = now;
+    }
     this.isOverlayKeyUsed = true;
     if (this.isInteractable) {
       this.assertGameActive();
