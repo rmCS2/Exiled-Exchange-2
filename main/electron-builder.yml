@@ -35,4 +35,3 @@ appImage:
   executableArgs:
     - "--sandbox"
     - "--no-updates"
-    - "--ozone-platform=x11"
