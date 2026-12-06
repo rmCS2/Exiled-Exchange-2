@@ -29,16 +29,72 @@ export const IS_WAYLAND_HOST = WAYLAND_BACKEND !== null;
 
 // Linux input-event codes (linux/input-event-codes.h)
 export const NAME_TO_EVDEV: Record<string, number> = {
-  Ctrl: 29, Shift: 42, Alt: 56, Meta: 125,
-  Escape: 1, Enter: 28, Space: 57, Tab: 15, Backspace: 14, Delete: 111,
-  Home: 102, End: 107, PageUp: 104, PageDown: 109,
-  ArrowUp: 103, ArrowDown: 108, ArrowLeft: 105, ArrowRight: 106,
-  A: 30, B: 48, C: 46, D: 32, E: 18, F: 33, G: 34, H: 35, I: 23, J: 36,
-  K: 37, L: 38, M: 50, N: 49, O: 24, P: 25, Q: 16, R: 19, S: 31, T: 20,
-  U: 22, V: 47, W: 17, X: 45, Y: 21, Z: 44,
-  "1": 2, "2": 3, "3": 4, "4": 5, "5": 6, "6": 7, "7": 8, "8": 9, "9": 10, "0": 11,
-  F1: 59, F2: 60, F3: 61, F4: 62, F5: 63, F6: 64, F7: 65, F8: 66, F9: 67,
-  F10: 68, F11: 87, F12: 88,
+  Ctrl: 29,
+  Shift: 42,
+  Alt: 56,
+  Meta: 125,
+  Escape: 1,
+  Enter: 28,
+  Space: 57,
+  Tab: 15,
+  Backspace: 14,
+  Delete: 111,
+  Home: 102,
+  End: 107,
+  PageUp: 104,
+  PageDown: 109,
+  ArrowUp: 103,
+  ArrowDown: 108,
+  ArrowLeft: 105,
+  ArrowRight: 106,
+  A: 30,
+  B: 48,
+  C: 46,
+  D: 32,
+  E: 18,
+  F: 33,
+  G: 34,
+  H: 35,
+  I: 23,
+  J: 36,
+  K: 37,
+  L: 38,
+  M: 50,
+  N: 49,
+  O: 24,
+  P: 25,
+  Q: 16,
+  R: 19,
+  S: 31,
+  T: 20,
+  U: 22,
+  V: 47,
+  W: 17,
+  X: 45,
+  Y: 21,
+  Z: 44,
+  1: 2,
+  2: 3,
+  3: 4,
+  4: 5,
+  5: 6,
+  6: 7,
+  7: 8,
+  8: 9,
+  9: 10,
+  0: 11,
+  F1: 59,
+  F2: 60,
+  F3: 61,
+  F4: 62,
+  F5: 63,
+  F6: 64,
+  F7: 65,
+  F8: 66,
+  F9: 67,
+  F10: 68,
+  F11: 87,
+  F12: 88,
 };
 
 const DEFAULT_DELAY = 30;
@@ -123,22 +179,27 @@ function eventBuffer(events: Array<{ code: number; down: boolean }>) {
   return buf;
 }
 
-function sendViaHelper(
+async function sendViaHelper(
   events: Array<{ code: number; down: boolean }>,
 ): Promise<boolean> {
-  return new Promise((resolve) => {
+  return await new Promise((resolve) => {
     const h = getHelper();
-    if (!h || !h.stdin) return resolve(false);
-    h.stdin.write(eventBuffer(events), (err) => resolve(!err));
+    if (!h || !h.stdin) {
+      resolve(false);
+      return;
+    }
+    h.stdin.write(eventBuffer(events), (err) => {
+      resolve(!err);
+    });
   });
 }
 
-function sendViaSpawn(
+async function sendViaSpawn(
   events: Array<{ code: number; down: boolean }>,
   delay: number,
 ) {
   const args = events.map((e) => `${e.code}:${e.down ? 1 : 0}`);
-  return new Promise<void>((resolve) => {
+  await new Promise<void>((resolve) => {
     const child = spawn(
       "ydotool",
       ["key", "--key-delay", String(delay), ...args],
@@ -148,7 +209,9 @@ function sendViaSpawn(
       console.error("[InputSynth] ydotool failed:", e.message);
       resolve();
     });
-    child.on("exit", () => resolve());
+    child.on("exit", () => {
+      resolve();
+    });
   });
 }
 
@@ -162,7 +225,11 @@ function flush() {
   pendingDelay = DEFAULT_DELAY;
   pending = [];
   waiters = [];
-  const finish = () => done.forEach((f) => f());
+  const finish = () => {
+    done.forEach((f) => {
+      f();
+    });
+  };
   if (events.length === 0) {
     finish();
     return;
@@ -191,15 +258,16 @@ function push(name: string, down: boolean) {
   }
 }
 
-export const sleep = (ms: number) =>
-  new Promise<void>((resolve) => setTimeout(resolve, ms));
+export const sleep = async (ms: number) => {
+  await new Promise<void>((resolve) => setTimeout(resolve, ms));
+};
 
 /**
  * Tap `name` while `mods` are held. Keys queued in the same tick are sent as
  * one batch; the fastest `delay` requested in that batch is used.
  * delay 0 = fast path (no pacing at all).
  */
-export function tapKey(
+export async function tapKey(
   name: string,
   mods: string[] = [],
   delay = DEFAULT_DELAY,
@@ -209,7 +277,7 @@ export function tapKey(
   push(name, true);
   push(name, false);
   for (const m of [...mods].reverse()) push(m, false);
-  return new Promise<void>((resolve) => waiters.push(resolve));
+  await new Promise<void>((resolve) => waiters.push(resolve));
 }
 
 // Start the helper at launch so the first command isn't delayed by Python startup

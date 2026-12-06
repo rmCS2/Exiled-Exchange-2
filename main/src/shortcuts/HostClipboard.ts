@@ -15,7 +15,10 @@ const clipboard = {
     return r.status === 0 && typeof r.stdout === "string" ? r.stdout : "";
   },
   writeText(text: string) {
-    if (!IS_WAYLAND_HOST) return electronClipboard.writeText(text);
+    if (!IS_WAYLAND_HOST) {
+      electronClipboard.writeText(text);
+      return;
+    }
     // wl-copy forks to keep serving the selection, so don't wait on its pipes
     spawnSync("wl-copy", [], {
       input: text,

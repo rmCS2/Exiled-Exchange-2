@@ -64,9 +64,9 @@ export class Shortcuts {
     this.clipboard = new HostClipboard(logger);
 
     if (USE_COMPOSITOR_HOTKEYS) {
-      this.poeWindow.onHotkey((shortcut) =>
-        this.handleCompositorHotkey(shortcut),
-      );
+      this.poeWindow.onHotkey((shortcut) => {
+        this.handleCompositorHotkey(shortcut);
+      });
     }
 
     this.poeWindow.on("active-change", (isActive) => {
