@@ -104,6 +104,7 @@ export class OverlayWindow {
   assertOverlayActive = () => {
     if (!this.isInteractable) {
       this.isInteractable = true;
+      if (IS_LABWC_WAYLAND) console.log("[Overlay] interactable: true");
 
       this.onOverlayActive();
 
@@ -116,6 +117,7 @@ export class OverlayWindow {
   assertGameActive = () => {
     if (this.isInteractable) {
       this.isInteractable = false;
+      if (IS_LABWC_WAYLAND) console.log("[Overlay] interactable: false");
       this.inputProxy?.hide();
       this.poeWindow.focusTarget();
       this.poeWindow.isActive = true;
@@ -204,6 +206,9 @@ export class OverlayWindow {
   private handlePoeWindowActiveChange = (isActive: boolean) => {
     if (isActive && this.isInteractable) {
       this.isInteractable = false;
+      if (IS_LABWC_WAYLAND) {
+        console.log("[Overlay] game took focus back, interactable: false");
+      }
       this.inputProxy?.hide();
     }
     this.server.sendEventTo("broadcast", {

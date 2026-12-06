@@ -5,7 +5,7 @@ import { OverlayController, AttachEvent } from "electron-overlay-window";
 import type { HotkeyDef } from "./WaylandTracker";
 import { createCompositorTracker } from "./CompositorTracker";
 import type { CompositorTracker } from "./CompositorTracker";
-import { IS_WAYLAND_HOST } from "../shortcuts/InputSynth";
+import { IS_LABWC_WAYLAND, IS_WAYLAND_HOST } from "../shortcuts/InputSynth";
 
 export interface GameWindow {
   on: (event: "active-change", listener: (isActive: boolean) => void) => this;
@@ -53,6 +53,12 @@ export class GameWindow extends EventEmitter {
       this.wayland = tracker;
       tracker.on("focus", (a: boolean) => {
         console.log("[GameWindow] focus", a);
+        if (a && IS_LABWC_WAYLAND) {
+          // Whenever the game has focus the overlay must not capture the
+          // mouse, whatever state a hotkey race left it in (invisible wall).
+          window?.setIgnoreMouseEvents(true);
+          window?.setFocusable(false);
+        }
         this.isActive = a;
       });
       tracker.on("geometry", (r) => {
