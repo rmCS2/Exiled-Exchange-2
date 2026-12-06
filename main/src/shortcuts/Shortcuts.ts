@@ -16,6 +16,7 @@ import type { OverlayWindow } from "../windowing/OverlayWindow";
 import type { GameWindow } from "../windowing/GameWindow";
 import type { GameConfig } from "../host-files/GameConfig";
 import type { ServerEvents } from "../server";
+import { debugLog } from "../debug";
 
 type UiohookKeyT = keyof typeof UiohookKey;
 
@@ -261,7 +262,7 @@ export class Shortcuts {
               .readItemText()
               .then((clipboard) => {
                 if (IS_LABWC_WAYLAND) {
-                  console.log(
+                  debugLog(
                     `[Shortcuts] copy-item: clipboard ${clipboard.length} chars, popup at`,
                     pressPosition,
                   );
@@ -282,7 +283,7 @@ export class Shortcuts {
               })
               .catch((e) => {
                 if (IS_LABWC_WAYLAND) {
-                  console.log("[Shortcuts] copy-item failed:", e);
+                  debugLog("[Shortcuts] copy-item failed:", e);
                 }
               });
 

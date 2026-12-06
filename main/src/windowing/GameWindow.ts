@@ -6,6 +6,7 @@ import type { HotkeyDef } from "./WaylandTracker";
 import { createCompositorTracker } from "./CompositorTracker";
 import type { CompositorTracker } from "./CompositorTracker";
 import { IS_LABWC_WAYLAND, IS_WAYLAND_HOST } from "../shortcuts/InputSynth";
+import { debugLog } from "../debug";
 
 export interface GameWindow {
   on: (event: "active-change", listener: (isActive: boolean) => void) => this;
@@ -52,7 +53,7 @@ export class GameWindow extends EventEmitter {
     if (tracker) {
       this.wayland = tracker;
       tracker.on("focus", (a: boolean) => {
-        console.log("[GameWindow] focus", a);
+        debugLog("[GameWindow] focus", a);
         if (a && IS_LABWC_WAYLAND) {
           // Whenever the game has focus the overlay must not capture the
           // mouse, whatever state a hotkey race left it in (invisible wall).
@@ -62,11 +63,11 @@ export class GameWindow extends EventEmitter {
         this.isActive = a;
       });
       tracker.on("geometry", (r) => {
-        console.log("[GameWindow] geometry", r);
+        debugLog("[GameWindow] geometry", r);
         window?.setBounds(r);
       });
       tracker.on("present", (p: boolean) => {
-        console.log("[GameWindow] present", p);
+        debugLog("[GameWindow] present", p);
         if (p) {
           window?.setIgnoreMouseEvents(true);
           window?.setAlwaysOnTop(true, "screen-saver");

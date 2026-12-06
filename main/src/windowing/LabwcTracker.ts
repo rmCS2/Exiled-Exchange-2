@@ -4,6 +4,7 @@ import { app, screen } from "electron";
 import type { Rect, HotkeyDef } from "./WaylandTracker";
 import type { CompositorTracker } from "./CompositorTracker";
 import { EvdevHotkeys } from "../shortcuts/EvdevHotkeys";
+import { debugLog } from "../debug";
 
 // Proton reports PoE2 with this app-id. Override with EE2_POE_APP_ID if needed.
 const POE_APP_ID = process.env.EE2_POE_APP_ID || "steam_app_2694490";
@@ -33,7 +34,7 @@ export class LabwcTracker extends EventEmitter implements CompositorTracker {
   constructor(private title: string) {
     super();
     this.evdev.on("hotkey", (id: string) => {
-      console.log("[LabwcTracker] hotkey", id);
+      debugLog("[LabwcTracker] hotkey", id);
       this.emit("hotkey", id);
     });
     this.evdev.on("modifier-up", (name: string) => {
@@ -60,7 +61,7 @@ export class LabwcTracker extends EventEmitter implements CompositorTracker {
 
   setShortcuts(list: HotkeyDef[]) {
     this.evdev.setShortcuts(list);
-    console.log(`[LabwcTracker] ${list.length} hotkeys set`);
+    debugLog(`[LabwcTracker] ${list.length} hotkeys set`);
   }
 
   async start() {
@@ -69,7 +70,7 @@ export class LabwcTracker extends EventEmitter implements CompositorTracker {
     app.once("will-quit", () => {
       this.stop();
     });
-    console.log(
+    debugLog(
       `[LabwcTracker] polling wlrctl every ${POLL_MS}ms for app-id "${POE_APP_ID}" (title "${this.title}")`,
     );
     this.poll().catch(() => {});

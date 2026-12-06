@@ -4,6 +4,7 @@ import type { OverlayWindow } from "./OverlayWindow";
 import type { ServerEvents } from "../server";
 import type { GameWindow } from "./GameWindow";
 import { IS_LABWC_WAYLAND } from "../shortcuts/InputSynth";
+import { debugLog } from "../debug";
 
 export class WidgetAreaTracker {
   private holdKey!: string;
@@ -21,7 +22,7 @@ export class WidgetAreaTracker {
     if (IS_LABWC_WAYLAND) {
       this.poeWindow?.onModifierUp((name) => {
         if (this.holdTracking && name === this.holdKey) {
-          console.log(`[WidgetAreaTracker] ${name} released, closing popup`);
+          debugLog(`[WidgetAreaTracker] ${name} released, closing popup`);
           this.closeOnRelease();
         }
       });
@@ -33,7 +34,7 @@ export class WidgetAreaTracker {
         this.removeListeners();
         this.holdTracking = true;
         const held = this.poeWindow?.isModifierHeld(this.holdKey);
-        console.log(
+        debugLog(
           `[WidgetAreaTracker] popup tracked, hold key ${this.holdKey} held: ${String(held)}`,
         );
         // already released by the time the popup arrived: close right away

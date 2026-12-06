@@ -6,6 +6,7 @@ import type { Logger } from "../RemoteLogger";
 import type { GameWindow } from "./GameWindow";
 import { InputProxy } from "./InputProxy";
 import { IS_KDE_WAYLAND, IS_LABWC_WAYLAND } from "../shortcuts/InputSynth";
+import { debugLog } from "../debug";
 
 export class OverlayWindow {
   public isInteractable = false;
@@ -104,7 +105,7 @@ export class OverlayWindow {
   assertOverlayActive = () => {
     if (!this.isInteractable) {
       this.isInteractable = true;
-      if (IS_LABWC_WAYLAND) console.log("[Overlay] interactable: true");
+      if (IS_LABWC_WAYLAND) debugLog("[Overlay] interactable: true");
 
       this.onOverlayActive();
 
@@ -117,7 +118,7 @@ export class OverlayWindow {
   assertGameActive = () => {
     if (this.isInteractable) {
       this.isInteractable = false;
-      if (IS_LABWC_WAYLAND) console.log("[Overlay] interactable: false");
+      if (IS_LABWC_WAYLAND) debugLog("[Overlay] interactable: false");
       this.inputProxy?.hide();
       this.poeWindow.focusTarget();
       this.poeWindow.isActive = true;
@@ -217,7 +218,7 @@ export class OverlayWindow {
     if (isActive && this.isInteractable) {
       this.isInteractable = false;
       if (IS_LABWC_WAYLAND) {
-        console.log("[Overlay] game took focus back, interactable: false");
+        debugLog("[Overlay] game took focus back, interactable: false");
       }
       this.inputProxy?.hide();
     }
