@@ -1,28 +1,51 @@
 # Exiled Exchange 2 on Tessel DE
 
-This branch (`tessel-support`) runs Exiled Exchange 2 (EE2) on
-[Tessel DE](https://github.com/GloriousEggroll/tessel-desktop) (compositor
+This branch (`tessel-support`) runs [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2)
+(EE2) on [Tessel DE](https://github.com/GloriousEggroll/tessel-desktop) (compositor
 `tessel-wc`, a labwc fork) with Path of Exile 2 under Steam/Proton.
 
-Tested on Nobara 44 with Tessel, PoE2 running through XWayland, one
-2560x1440 monitor plus a second one. This branch is Tessel only: the KDE Wayland
-support (KWin script, D-Bus) lives on the `wayland-support` branch.
+It is based on the stable EE2 release (v0.16.3) and follows Kvan7's `master`
+branch. It is Tessel only: KDE Wayland support lives on the `wayland-support`
+branch.
+
+Tested on Nobara 44 with Tessel, PoE2 through XWayland, a 2560x1440 monitor plus
+a second one.
 
 ## What works
 
 - Price check hotkey (hold to show, closes when the hold key is released)
-- Locked price check and the Shift+Space overlay (clickable), Esc/Shift+Space to close
-- Overlay aligned on top of the game, click-through while idle
-- Tray only (no taskbar entry), settings and hotkeys persist (packaged build)
+- Locked price check and the Shift+Space overlay (clickable); Esc or Shift+Space closes it
+- Overlay aligned on top of the game, click-through while idle, game refocused when it closes
+- Tray only (no taskbar entry); settings and hotkeys persist (AppImage)
 
 ## Requirements
 
-- `wlrctl` (focus/presence of the game window)
+- `wlrctl` (finds the game window and its focus)
 - `wl-clipboard` (`wl-paste`, `wl-copy`)
-- `ydotool` with `ydotoold` running (sends Ctrl+C to the game), for example as a
-  user service
-- your user in the `input` group (global hotkeys are read from `/dev/input`;
-  log out and back in after `sudo usermod -aG input $USER`)
+- `ydotool` with `ydotoold` running, for example as a user service (sends Ctrl+C to the game)
+- your user in the `input` group; global hotkeys are read from `/dev/input`
+  (`sudo usermod -aG input $USER`, then log out and back in)
+
+## Install
+
+1. Get the AppImage from the GitHub **Actions** tab (latest "Build AppImage" run,
+   under Artifacts), or from Releases if one is published.
+2. `chmod +x "Exiled Exchange 2-*.AppImage"` and run it. If it complains about
+   `libfuse`, run it with `--appimage-extract-and-run`.
+3. Add the window rule below, then start PoE2.
+
+Settings are saved in `~/.config/exiled-exchange-2/apt-data/config.json`.
+
+### Build from source
+
+```
+cd renderer && npm install && npm run make-index-files && npm run build
+cd ../main && npm install && npm run build
+npx electron-builder build --linux AppImage --publish never
+```
+
+For development, run `npm run dev` in `renderer/` and in `main/`. Dev mode does
+not save settings.
 
 ## Window rule (required)
 
@@ -42,47 +65,71 @@ Add this inside `<labwc_config>` in `~/.config/tessel-wc/rc.xml`, then run
 </windowRules>
 ```
 
-Change `x`, `y`, `width` and `height` to the monitor PoE2 runs on. Check the
-overlay's app-id with `wlrctl toplevel list` (it should be `exiled-exchange-2`).
-Merge the `<windowRule>` into an existing `<windowRules>` block if you have one.
+Change `x`, `y`, `width` and `height` to the monitor PoE2 runs on. Merge the
+`<windowRule>` into an existing `<windowRules>` block if you have one. The
+overlay's app-id is `exiled-exchange-2`. `skipTaskbar` also hides it from
+`wlrctl toplevel list`; EE2 only looks for the game window, so that is fine.
 
 ## Known limitations
 
-- **Hotkeys are not blocked.** They are read passively from evdev, so the game
-  also receives them. Pick hotkeys that are not bound in PoE2 (with WASD
-  movement, the default Ctrl+D moves the character).
-- The price check docks beside the inventory (right) or stash (left) panel,
-  depending on which half of the screen the cursor was in. Tessel gives no way
-  to read the cursor, so EE2 assumes the inventory side. Set
-  `EE2_POPUP_SIDE=left` to use the stash side instead. The small cursor circle
-  (price check setting "show cursor") marks that assumed spot, so turn it off.
+- **Hotkeys are not blocked.** They are read passively, so the game also receives
+  them. Pick hotkeys that are not bound in PoE2 (with WASD movement, the default
+  Ctrl+D moves the character).
+- **Popup position.** The price check docks beside the inventory (right) or stash
+  (left) panel, chosen by which half of the screen the cursor is in. Tessel gives
+  no way to read the cursor, so EE2 assumes the inventory side
+  (`EE2_POPUP_SIDE=left` for the stash side). Turn off the price check setting
+  "show cursor", because its circle marks that assumed spot.
 - The overlay covers the primary display; the game's own position is not read.
 - OCR/screenshots are not supported on Wayland.
-- Releasing the hold key closes the popup. Moving the mouse into it with the
-  hold key held (stock behaviour) is not available.
+- Releasing the hold key closes the popup. Moving the mouse into it with the hold
+  key held (stock behaviour) is not available.
+- The UI is about 9% smaller than it was before the scale fix (see below); raise
+  the font size in the settings (about 17 instead of 16) if you want it bigger.
 
-## Settings and debugging
+## Troubleshooting
 
-- `EE2_DEBUG=1` prints verbose hotkey/focus/overlay logs.
-- `EE2_POPUP_SIDE=left|right` chooses the side the price check docks to (default right).
-- `EE2_SEPARATE_PROCESSES=1` runs the GPU/network services as separate processes
-  again (EE2 merges them into the main process on Tessel to save memory).
-- `EE2_GPU=1` (experimental) turns hardware rendering on. Check for flicker, a
-  black or missing overlay, or crashes before relying on it.
+| Problem | Check |
+| --- | --- |
+| Hotkeys do nothing | In the terminal, look for `[EvdevHotkeys] reading /dev/input/...`. A "no permission" message means you are not in the `input` group. |
+| Price check shows nothing, or the item text is wrong | `ydotoold` must be running and `wl-paste` installed. Run with `EE2_DEBUG=1` and look for `copy-item: clipboard N chars`. |
+| EE2 in the taskbar, overlay misplaced | The window rule is missing or not loaded (`tessel-wc --reconfigure`). |
+| Can't click the game | The overlay is capturing the mouse. Press Shift+Space twice. Electron below 43 does not support click-through on Wayland. |
+| Overlay never appears | `wlrctl` is missing, or the game's app-id is not `steam_app_2694490` (set `EE2_POE_APP_ID`). |
+
+## Environment variables
+
+- `EE2_DEBUG=1` prints verbose hotkey, focus and overlay logs.
+- `EE2_POPUP_SIDE=left|right` side the price check docks to (default right).
 - `EE2_POE_APP_ID` overrides the game's app-id (default `steam_app_2694490`).
 - `EE2_WAYLAND_BACKEND=labwc|none` overrides desktop detection.
-- Dev mode (`npm run dev`) does not save settings; use the AppImage.
-- EE2 forces a device scale factor of 1 on Tessel. Without it Chromium picked up
-  the session's font DPI (1.09375 here) and drew the overlay about 9% too large,
-  so the price check overlapped the inventory. The UI is now 9% smaller than
-  before: raise the font size in the settings (about 17 instead of 16) if you
-  want it as big as it was.
+- `EE2_SEPARATE_PROCESSES=1` runs the GPU and network services as separate
+  processes again (EE2 merges them into the main process to save memory).
+- `EE2_GPU=1` (experimental) turns hardware rendering on; check for flicker or a
+  missing overlay first.
+
+## Updating from upstream
+
+Merge Kvan7's stable branch, not `dev`:
+
+```
+git remote -v | grep upstream || git remote add upstream https://github.com/Kvan7/Exiled-Exchange-2.git
+git fetch upstream --tags
+git log --oneline HEAD..upstream/master    # empty = nothing new
+git merge upstream/master
+```
+
+Expect conflicts only in `main/package.json` and `main/package-lock.json`: keep our
+`electron` (43.x) and its `allowScripts` entry, take upstream's for the rest, then
+run `npm install` in `main/` to rebuild the lockfile.
 
 ## Notes for developers
 
-- `main/src/windowing/LabwcTracker.ts`: focus/presence by polling `wlrctl`,
+- `main/src/windowing/LabwcTracker.ts`: game focus/presence by polling `wlrctl`,
   hotkeys via `shortcuts/EvdevHotkeys.ts`, `focusGame()` via `wlrctl toplevel focus`.
 - `main/src/windowing/CompositorTracker.ts`: backend interface and factory.
-- Electron is pinned to 43.x: `setIgnoreMouseEvents` (click-through) is a no-op
-  on Wayland in Electron 40.
+- Electron is pinned to 43.x: `setIgnoreMouseEvents` (click-through) does nothing on
+  Wayland in Electron 40.
+- Chromium otherwise takes the session's font DPI (1.09375 here) as its scale factor
+  and draws the overlay about 9% too large, so EE2 forces a scale factor of 1.
 - The AppImage is not forced to X11 (`--ozone-platform=x11` was removed).
