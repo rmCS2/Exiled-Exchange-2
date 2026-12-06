@@ -22,7 +22,10 @@ if (!app.requestSingleInstanceLock()) {
   app.exit();
 }
 
-if (process.platform !== "darwin") {
+// EE2_GPU=1 (Tessel only): experiment with hardware rendering instead of the
+// software compositor, which could lower CPU and memory use.
+const TRY_GPU = IS_LABWC_WAYLAND && !!process.env.EE2_GPU;
+if (process.platform !== "darwin" && !TRY_GPU) {
   app.disableHardwareAcceleration();
 }
 
@@ -35,7 +38,7 @@ if (IS_LABWC_WAYLAND) {
   // Run the GPU and network services inside the main process instead of as two
   // extra processes (saves a few tens of MB). Set EE2_SEPARATE_PROCESSES=1 to
   // turn this off if it causes flicker or crashes.
-  if (!process.env.EE2_SEPARATE_PROCESSES) {
+  if (!process.env.EE2_SEPARATE_PROCESSES && !TRY_GPU) {
     app.commandLine.appendSwitch("in-process-gpu");
     app.commandLine.appendSwitch("enable-features", "NetworkServiceInProcess2");
   }

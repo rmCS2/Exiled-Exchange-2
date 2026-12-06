@@ -67,6 +67,8 @@ Merge the `<windowRule>` into an existing `<windowRules>` block if you have one.
 - `EE2_POPUP_SIDE=left|right` chooses the side the price check docks to (default right).
 - `EE2_SEPARATE_PROCESSES=1` runs the GPU/network services as separate processes
   again (EE2 merges them into the main process on Tessel to save memory).
+- `EE2_GPU=1` (experimental) turns hardware rendering on. Check for flicker, a
+  black or missing overlay, or crashes before relying on it.
 - `EE2_POE_APP_ID` overrides the game's app-id (default `steam_app_2694490`).
 - `EE2_WAYLAND_BACKEND=labwc|kde|none` overrides desktop detection.
 - Dev mode (`npm run dev`) does not save settings; use the AppImage.
