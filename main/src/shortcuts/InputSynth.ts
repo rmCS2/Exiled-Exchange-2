@@ -1,20 +1,16 @@
 import { spawn, ChildProcess } from "child_process";
 import fs from "fs";
 
-export type WaylandBackend = "kde" | "labwc" | null;
+export type WaylandBackend = "labwc" | null;
 
 function detectWaylandBackend(): WaylandBackend {
   if (process.platform !== "linux" || !process.env.WAYLAND_DISPLAY) return null;
 
-  // Manual override, e.g. EE2_WAYLAND_BACKEND=labwc (or "none" to disable)
+  // Manual override: EE2_WAYLAND_BACKEND=labwc (or "none" to disable)
   const forced = (process.env.EE2_WAYLAND_BACKEND || "").toLowerCase();
-  if (forced === "kde" || forced === "labwc") return forced;
+  if (forced === "labwc") return forced;
   if (forced === "none") return null;
 
-  // KDE detection is unchanged from the original wayland-support branch.
-  if ((process.env.XDG_CURRENT_DESKTOP || "").toUpperCase().includes("KDE")) {
-    return "kde";
-  }
   const desktop = [
     process.env.XDG_CURRENT_DESKTOP,
     process.env.XDG_SESSION_DESKTOP,
@@ -26,7 +22,6 @@ function detectWaylandBackend(): WaylandBackend {
 }
 
 export const WAYLAND_BACKEND = detectWaylandBackend();
-export const IS_KDE_WAYLAND = WAYLAND_BACKEND === "kde";
 export const IS_LABWC_WAYLAND = WAYLAND_BACKEND === "labwc";
 // Any supported Wayland desktop: use for things that don't depend on the
 // compositor (Wayland clipboard, ydotool input).

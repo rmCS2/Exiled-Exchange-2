@@ -8,7 +8,7 @@ import {
 import { typeInChat, stashSearch } from "./text-box";
 import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { HostClipboard } from "./HostClipboard";
-import { IS_KDE_WAYLAND, IS_LABWC_WAYLAND, tapKey } from "./InputSynth";
+import { IS_LABWC_WAYLAND, tapKey } from "./InputSynth";
 import { OcrWorker } from "../vision/link-main";
 import type { ShortcutAction } from "../../../ipc/types";
 import type { Logger } from "../RemoteLogger";
@@ -20,7 +20,7 @@ import { debugLog } from "../debug";
 
 type UiohookKeyT = keyof typeof UiohookKey;
 
-const USE_COMPOSITOR_HOTKEYS = IS_KDE_WAYLAND || IS_LABWC_WAYLAND;
+const USE_COMPOSITOR_HOTKEYS = IS_LABWC_WAYLAND;
 const UiohookToName = Object.fromEntries(
   Object.entries(UiohookKey).map(([k, v]) => [v, k]),
 );
@@ -194,7 +194,7 @@ export class Shortcuts {
         this.actions
           .filter((a) => a.action.type !== "test-only")
           .filter((a) => !seen.has(a.shortcut) && !!seen.add(a.shortcut))
-          .map((a) => ({ id: a.shortcut, qt: shortcutToQt(a.shortcut) })),
+          .map((a) => ({ id: a.shortcut })),
       );
     }
   }
@@ -428,24 +428,5 @@ function shortcutToElectron(shortcut: string) {
   return shortcut
     .split(" + ")
     .map((k) => KeyToElectron[k as keyof typeof KeyToElectron])
-    .join("+");
-}
-
-function shortcutToQt(shortcut: string) {
-  const map: Record<string, string> = {
-    ArrowUp: "Up",
-    ArrowDown: "Down",
-    ArrowLeft: "Left",
-    ArrowRight: "Right",
-    Enter: "Return",
-    Escape: "Esc",
-    Delete: "Del",
-    Backspace: "Backspace",
-    PageUp: "PgUp",
-    PageDown: "PgDown",
-  };
-  return shortcut
-    .split(" + ")
-    .map((k) => map[k] ?? k)
     .join("+");
 }

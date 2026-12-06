@@ -1,8 +1,11 @@
 import { EventEmitter } from "events";
 import { execFile } from "child_process";
 import { app, screen } from "electron";
-import type { Rect, HotkeyDef } from "./WaylandTracker";
-import type { CompositorTracker } from "./CompositorTracker";
+import type {
+  CompositorTracker,
+  HotkeyDef,
+  Rect,
+} from "./CompositorTracker";
 import { EvdevHotkeys } from "../shortcuts/EvdevHotkeys";
 import { debugLog } from "../debug";
 
@@ -143,7 +146,7 @@ export class LabwcTracker extends EventEmitter implements CompositorTracker {
   private apply(present: boolean, focused: boolean) {
     if (present && !this.isPresent) {
       // Fullscreen/borderless game: use the whole output.
-      // Order matches the KDE tracker: geometry, then present.
+      // Geometry first, then present.
       const b = screen.getPrimaryDisplay().bounds;
       this.bounds = { x: b.x, y: b.y, width: b.width, height: b.height };
       // The cursor position is unknown: the price check picks its side

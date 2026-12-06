@@ -2,9 +2,8 @@ import { screen } from "electron";
 import type { BrowserWindow } from "electron";
 import { EventEmitter } from "events";
 import { OverlayController, AttachEvent } from "electron-overlay-window";
-import type { HotkeyDef } from "./WaylandTracker";
 import { createCompositorTracker } from "./CompositorTracker";
-import type { CompositorTracker } from "./CompositorTracker";
+import type { CompositorTracker, HotkeyDef } from "./CompositorTracker";
 import { IS_LABWC_WAYLAND, IS_WAYLAND_HOST } from "../shortcuts/InputSynth";
 import { debugLog } from "../debug";
 

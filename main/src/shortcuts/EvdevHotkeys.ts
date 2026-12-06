@@ -3,7 +3,7 @@ import { spawn } from "child_process";
 import type { ChildProcess } from "child_process";
 import fs from "fs";
 import { NAME_TO_EVDEV } from "./InputSynth";
-import type { HotkeyDef } from "../windowing/WaylandTracker";
+import type { HotkeyDef } from "../windowing/CompositorTracker";
 
 /**
  * Passive global hotkeys for compositors without a shortcut API (labwc).

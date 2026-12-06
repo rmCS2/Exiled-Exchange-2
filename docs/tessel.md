@@ -5,8 +5,8 @@ This branch (`tessel-support`) runs Exiled Exchange 2 (EE2) on
 `tessel-wc`, a labwc fork) with Path of Exile 2 under Steam/Proton.
 
 Tested on Nobara 44 with Tessel, PoE2 running through XWayland, one
-2560x1440 monitor plus a second one. The KDE Wayland path from
-`wayland-support` is untouched and still selected on KDE.
+2560x1440 monitor plus a second one. This branch is Tessel only: the KDE Wayland
+support (KWin script, D-Bus) lives on the `wayland-support` branch.
 
 ## What works
 
@@ -70,7 +70,7 @@ Merge the `<windowRule>` into an existing `<windowRules>` block if you have one.
 - `EE2_GPU=1` (experimental) turns hardware rendering on. Check for flicker, a
   black or missing overlay, or crashes before relying on it.
 - `EE2_POE_APP_ID` overrides the game's app-id (default `steam_app_2694490`).
-- `EE2_WAYLAND_BACKEND=labwc|kde|none` overrides desktop detection.
+- `EE2_WAYLAND_BACKEND=labwc|none` overrides desktop detection.
 - Dev mode (`npm run dev`) does not save settings; use the AppImage.
 - EE2 forces a device scale factor of 1 on Tessel. Without it Chromium picked up
   the session's font DPI (1.09375 here) and drew the overlay about 9% too large,

@@ -4,15 +4,13 @@ import { OVERLAY_WINDOW_OPTS } from "electron-overlay-window";
 import type { ServerEvents } from "../server";
 import type { Logger } from "../RemoteLogger";
 import type { GameWindow } from "./GameWindow";
-import { InputProxy } from "./InputProxy";
-import { IS_KDE_WAYLAND, IS_LABWC_WAYLAND } from "../shortcuts/InputSynth";
+import { IS_LABWC_WAYLAND } from "../shortcuts/InputSynth";
 import { debugLog } from "../debug";
 
 export class OverlayWindow {
   public isInteractable = false;
   public wasUsedRecently = true;
   private window?: BrowserWindow;
-  private inputProxy?: InputProxy;
   private overlayKey: string = "Shift + Space";
   private isOverlayKeyUsed = false;
   private shouldShowOverlay = true;
@@ -44,7 +42,7 @@ export class OverlayWindow {
     this.window = new BrowserWindow({
       icon: path.join(__dirname, process.env.STATIC!, "icon.png"),
       ...OVERLAY_WINDOW_OPTS,
-      ...(IS_KDE_WAYLAND || IS_LABWC_WAYLAND
+      ...(IS_LABWC_WAYLAND
         ? { focusable: false, skipTaskbar: true, hasShadow: false }
         : {}),
       width: 800,
@@ -65,13 +63,6 @@ export class OverlayWindow {
     );
 
     this.window.webContents.on("before-input-event", this.handleExtraCommands);
-    if (IS_KDE_WAYLAND) {
-      this.inputProxy = new InputProxy();
-      this.inputProxy.webContents.on(
-        "before-input-event",
-        this.handleExtraCommands,
-      );
-    }
     this.window.webContents.on(
       "did-attach-webview",
       (_, webviewWebContents) => {
@@ -110,7 +101,6 @@ export class OverlayWindow {
       this.onOverlayActive();
 
       this.poeWindow.activateOverlay();
-      this.inputProxy?.show();
       this.poeWindow.isActive = false;
     }
   };
@@ -119,7 +109,6 @@ export class OverlayWindow {
     if (this.isInteractable) {
       this.isInteractable = false;
       if (IS_LABWC_WAYLAND) debugLog("[Overlay] interactable: false");
-      this.inputProxy?.hide();
       this.poeWindow.focusTarget();
       this.poeWindow.isActive = true;
 
@@ -220,7 +209,6 @@ export class OverlayWindow {
       if (IS_LABWC_WAYLAND) {
         debugLog("[Overlay] game took focus back, interactable: false");
       }
-      this.inputProxy?.hide();
     }
     this.server.sendEventTo("broadcast", {
       name: "MAIN->OVERLAY::focus-change",
