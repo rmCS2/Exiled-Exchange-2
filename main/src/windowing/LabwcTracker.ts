@@ -8,6 +8,10 @@ import type { CompositorTracker } from "./CompositorTracker";
 import { EvdevHotkeys } from "../shortcuts/EvdevHotkeys";
 import { debugLog } from "../debug";
 
+// With no pointer position, the price check docks next to the inventory
+// (right half of the screen). EE2_POPUP_SIDE=left docks it next to the stash.
+const FALLBACK_X = process.env.EE2_POPUP_SIDE === "left" ? 0.25 : 0.75;
+
 // Proton reports PoE2 with this app-id. Override with EE2_POE_APP_ID if needed.
 const POE_APP_ID = process.env.EE2_POE_APP_ID || "steam_app_2694490";
 const POLL_MS = 250;
@@ -158,10 +162,11 @@ export class LabwcTracker extends EventEmitter implements CompositorTracker {
       // Order matches the KDE tracker: geometry, then present.
       const b = screen.getPrimaryDisplay().bounds;
       this.bounds = { x: b.x, y: b.y, width: b.width, height: b.height };
-      // Until the pointer has been seen, the popup opens at the centre.
+      // Until the pointer has been seen: the price check picks its side
+      // (inventory = right, stash = left) from which half the cursor is in.
       if (!this.cursorKnown) {
         this.cursor = {
-          x: Math.round(b.x + b.width / 2),
+          x: Math.round(b.x + b.width * FALLBACK_X),
           y: Math.round(b.y + b.height / 2),
         };
       }

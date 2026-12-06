@@ -51,10 +51,11 @@ Merge the `<windowRule>` into an existing `<windowRules>` block if you have one.
 - **Hotkeys are not blocked.** They are read passively from evdev, so the game
   also receives them. Pick hotkeys that are not bound in PoE2 (with WASD
   movement, the default Ctrl+D moves the character).
-- The popup position comes from the pointer position XWayland reports while the
-  pointer is over the game (via uIOhook). Until the mouse has moved once it
-  opens at the centre of the screen. Tessel itself offers no way to query the
-  cursor.
+- The price check docks beside the inventory (right) or stash (left) panel,
+  depending on which half of the screen the cursor was in. Tessel gives no way
+  to read the cursor, so EE2 assumes the inventory side. Set
+  `EE2_POPUP_SIDE=left` to use the stash side instead. The small cursor circle
+  (price check setting "show cursor") marks that assumed spot, so turn it off.
 - The overlay covers the primary display; the game's own position is not read.
 - OCR/screenshots are not supported on Wayland.
 - Releasing the hold key closes the popup. Moving the mouse into it with the
@@ -63,6 +64,7 @@ Merge the `<windowRule>` into an existing `<windowRules>` block if you have one.
 ## Settings and debugging
 
 - `EE2_DEBUG=1` prints verbose hotkey/focus/overlay logs.
+- `EE2_POPUP_SIDE=left|right` chooses the side the price check docks to (default right).
 - `EE2_POE_APP_ID` overrides the game's app-id (default `steam_app_2694490`).
 - `EE2_WAYLAND_BACKEND=labwc|kde|none` overrides desktop detection.
 - Dev mode (`npm run dev`) does not save settings; use the AppImage.
