@@ -1,7 +1,7 @@
 publish:
   - provider: github
     owner: rmCS2
-    repo: Exiled-Exchange-2
+    repo: poe-trade-tessel-wayland
     releaseType: release
 productName: "Exiled Exchange 2"
 npmRebuild: false
