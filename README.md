@@ -5,7 +5,7 @@
 [![](https://user-images.githubusercontent.com/4292308/153364565-7a545d26-e617-4a33-a919-ff90d8feda3d.svg)](https://github.com/SnosMe/awakened-poe-trade/issues/22)
 
 
-> **Tessel DE fork.** This branch (`tessel-support`) runs Awakened PoE Trade on Linux with the Tessel desktop. Setup, requirements and known limitations are in [docs/tessel.md](./docs/tessel.md). It follows the stable `master` releases of Awakened PoE Trade.
+> **Tessel DE fork.** This branch (`poe1-tessel`) runs Awakened PoE Trade on Linux with the Tessel desktop. Setup, requirements and known limitations are in [docs/tessel.md](./docs/tessel.md). It follows the stable `master` releases of Awakened PoE Trade.
 
 ➡ [Download for Windows & Linux](https://snosme.github.io/awakened-poe-trade/download) ⬅
 

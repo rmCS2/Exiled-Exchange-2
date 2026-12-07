@@ -12,6 +12,7 @@ on:
 
 jobs:
   deploy:
+    if: github.repository == 'SnosMe/awakened-poe-trade'
     runs-on: ubuntu-latest
     permissions:
       pages: write

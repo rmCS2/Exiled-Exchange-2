@@ -1,11 +1,14 @@
 # Awakened PoE Trade on Tessel DE
 
-This branch (`tessel-support`) runs [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade)
+This branch (`poe1-tessel`) runs [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade)
 (APT) on [Tessel DE](https://github.com/GloriousEggroll/tessel-desktop) (compositor
 `tessel-wc`, a labwc fork) with **Path of Exile 1** under Steam/Proton.
 
 It is a port of the Tessel support first built for Exiled Exchange 2 (the Path of
 Exile 2 fork of APT), based on APT `master` (v3.30.103) and meant to follow its stable releases.
+The same repository also holds the Path of Exile 2 versions: `poe2-tessel` (Exiled
+Exchange 2 on Tessel) and `poe2-kde-wayland` (Exiled Exchange 2 on KDE Wayland).
+Releases for this branch are tagged `poe1-v...`.
 
 > **Status: not yet tested on Path of Exile 1.** It typechecks and builds, but the
 > behaviour listed below was verified on the Path of Exile 2 version only. Expect
