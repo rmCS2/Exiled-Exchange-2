@@ -1,5 +1,33 @@
-import { clipboard, Clipboard } from 'electron'
+import { clipboard as electronClipboard } from 'electron'
+import { spawnSync } from 'child_process'
+import { IS_WAYLAND_HOST } from './InputSynth'
 import type { Logger } from '../RemoteLogger'
+
+// Electron's clipboard reads the X11 selection, which XWayland only mirrors
+// lazily from the Wayland one. On Wayland desktops talk to the Wayland selection.
+const clipboard = {
+  readText (): string {
+    if (!IS_WAYLAND_HOST) return electronClipboard.readText()
+    const r = spawnSync('wl-paste', ['--no-newline', '--type', 'text'], {
+      encoding: 'utf8',
+      timeout: 1000
+    })
+    return r.status === 0 && typeof r.stdout === 'string' ? r.stdout : ''
+  },
+  writeText (text: string) {
+    if (!IS_WAYLAND_HOST) {
+      electronClipboard.writeText(text)
+      return
+    }
+    // wl-copy forks to keep serving the selection, so don't wait on its pipes
+    spawnSync('wl-copy', [], {
+      input: text,
+      stdio: ['pipe', 'ignore', 'ignore'],
+      timeout: 1000
+    })
+  }
+}
+type Clip = typeof clipboard
 
 const POLL_DELAY = 48
 const POLL_LIMIT = 500
@@ -8,7 +36,7 @@ const POLL_LIMIT = 500
 // after that we restore clipboard.
 // If game lagged for some reason, it will read
 // wrong content (= restored clipboard, potentially containing password).
-const RESTORE_AFTER = 120
+const RESTORE_AFTER = IS_WAYLAND_HOST ? 150 : 120
 
 export class HostClipboard {
   private pollPromise?: Promise<string>
@@ -83,7 +111,7 @@ export class HostClipboard {
 
   // when `shouldRestore` is false, this function continues
   // to work as a throttler for callback
-  restoreShortly (cb: (clipboard: Clipboard) => void) {
+  restoreShortly (cb: (clipboard: Clip) => void) {
     // Not only do we not overwrite the clipboard, but we don't exec callback.
     // This throttling helps against disconnects from "Too many actions".
     if (!this.isRestored) {

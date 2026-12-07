@@ -1,9 +1,11 @@
 import path from 'path'
 import { BrowserWindow, dialog, shell, Menu, WebContents } from 'electron'
-import { OverlayController, OVERLAY_WINDOW_OPTS } from 'electron-overlay-window'
+import { OVERLAY_WINDOW_OPTS } from 'electron-overlay-window'
 import type { ServerEvents } from '../server'
 import type { Logger } from '../RemoteLogger'
 import type { GameWindow } from './GameWindow'
+import { IS_LABWC_WAYLAND } from '../shortcuts/InputSynth'
+import { debugLog } from '../debug'
 
 export class OverlayWindow {
   public isInteractable = false
@@ -30,6 +32,9 @@ export class OverlayWindow {
     this.window = new BrowserWindow({
       icon: path.join(__dirname, process.env.STATIC!, 'icon.png'),
       ...OVERLAY_WINDOW_OPTS,
+      ...(IS_LABWC_WAYLAND
+        ? { focusable: false, skipTaskbar: true, hasShadow: false }
+        : {}),
       width: 800,
       height: 600,
       webPreferences: {
@@ -76,7 +81,8 @@ export class OverlayWindow {
   assertOverlayActive = () => {
     if (!this.isInteractable) {
       this.isInteractable = true
-      OverlayController.activateOverlay()
+      if (IS_LABWC_WAYLAND) debugLog('[Overlay] interactable: true')
+      this.poeWindow.activateOverlay()
       this.poeWindow.isActive = false
     }
   }
@@ -84,12 +90,23 @@ export class OverlayWindow {
   assertGameActive = () => {
     if (this.isInteractable) {
       this.isInteractable = false
-      OverlayController.focusTarget()
+      if (IS_LABWC_WAYLAND) debugLog('[Overlay] interactable: false')
+      this.poeWindow.focusTarget()
       this.poeWindow.isActive = true
     }
   }
 
+  // On labwc one physical Shift+Space reaches us twice: from the evdev
+  // listener and from the focused overlay window's own key handler. Ignore the
+  // second toggle so the overlay doesn't close and immediately reopen.
+  private lastToggleAt = 0
+
   toggleActiveState = () => {
+    if (IS_LABWC_WAYLAND) {
+      const now = Date.now()
+      if (now - this.lastToggleAt < 300) return
+      this.lastToggleAt = now
+    }
     this.isOverlayKeyUsed = true
     if (this.isInteractable) {
       this.assertGameActive()
@@ -158,6 +175,9 @@ export class OverlayWindow {
   private handlePoeWindowActiveChange = (isActive: boolean) => {
     if (isActive && this.isInteractable) {
       this.isInteractable = false
+      if (IS_LABWC_WAYLAND) {
+        debugLog('[Overlay] game took focus back, interactable: false')
+      }
     }
     this.server.sendEventTo('broadcast', {
       name: 'MAIN->OVERLAY::focus-change',

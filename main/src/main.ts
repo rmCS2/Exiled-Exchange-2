@@ -14,13 +14,32 @@ import { AppTray } from './AppTray'
 import { OverlayVisibility } from './windowing/OverlayVisibility'
 import { GameLogWatcher } from './host-files/GameLogWatcher'
 import { HttpProxy } from './proxy'
+import { IS_LABWC_WAYLAND } from './shortcuts/InputSynth'
 
 if (!app.requestSingleInstanceLock()) {
   app.exit()
 }
 
-if (process.platform !== 'darwin') {
+// APT_GPU=1 (Tessel only): experiment with hardware rendering instead of the
+// software compositor, which could lower CPU and memory use.
+const TRY_GPU = IS_LABWC_WAYLAND && !!process.env.APT_GPU
+if (process.platform !== 'darwin' && !TRY_GPU) {
   app.disableHardwareAcceleration()
+}
+
+// On Tessel the session's font DPI (e.g. 105/96 = 1.09375) becomes Chromium's
+// device scale factor, so the overlay is drawn larger than the screen and
+// everything lands too far right and down. Force 1:1 pixels.
+if (IS_LABWC_WAYLAND) {
+  app.commandLine.appendSwitch('force-device-scale-factor', '1')
+
+  // Run the GPU and network services inside the main process instead of as two
+  // extra processes (saves a few tens of MB). Set APT_SEPARATE_PROCESSES=1 to
+  // turn this off if it causes flicker or crashes.
+  if (!process.env.APT_SEPARATE_PROCESSES && !TRY_GPU) {
+    app.commandLine.appendSwitch('in-process-gpu')
+    app.commandLine.appendSwitch('enable-features', 'NetworkServiceInProcess2')
+  }
 }
 app.enableSandbox()
 

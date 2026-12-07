@@ -1,9 +1,10 @@
-import { screen, globalShortcut } from 'electron'
+import { globalShortcut } from 'electron'
 import { uIOhook, UiohookKey, UiohookWheelEvent } from 'uiohook-napi'
 import { isModKey, KeyToElectron, mergeTwoHotkeys } from '../../../ipc/KeyToCode'
 import { typeInChat, stashSearch } from './text-box'
 import { WidgetAreaTracker } from '../windowing/WidgetAreaTracker'
 import { HostClipboard } from './HostClipboard'
+import { IS_LABWC_WAYLAND, tapKey } from './InputSynth'
 import { OcrWorker } from '../vision/link-main'
 import type { ShortcutAction } from '../../../ipc/types'
 import type { Logger } from '../RemoteLogger'
@@ -11,8 +12,11 @@ import type { OverlayWindow } from '../windowing/OverlayWindow'
 import type { GameWindow } from '../windowing/GameWindow'
 import type { GameConfig } from '../host-files/GameConfig'
 import type { ServerEvents } from '../server'
+import { debugLog } from '../debug'
 
 type UiohookKeyT = keyof typeof UiohookKey
+
+const USE_COMPOSITOR_HOTKEYS = IS_LABWC_WAYLAND
 const UiohookToName = Object.fromEntries(Object.entries(UiohookKey).map(([k, v]) => ([v, k])))
 
 export class Shortcuts {
@@ -21,6 +25,7 @@ export class Shortcuts {
   private logKeys = false
   private areaTracker: WidgetAreaTracker
   private clipboard: HostClipboard
+  private handlers = new Map<string, () => void>()
 
   static async create (
     logger: Logger,
@@ -42,12 +47,18 @@ export class Shortcuts {
     private server: ServerEvents,
     private ocrWorker: OcrWorker
   ) {
-    this.areaTracker = new WidgetAreaTracker(server, overlay)
+    this.areaTracker = new WidgetAreaTracker(server, overlay, poeWindow)
     this.clipboard = new HostClipboard(logger)
+
+    if (USE_COMPOSITOR_HOTKEYS) {
+      this.poeWindow.onHotkey((shortcut) => {
+        this.handleCompositorHotkey(shortcut)
+      })
+    }
 
     this.poeWindow.on('active-change', (isActive) => {
       process.nextTick(() => {
-        if (isActive === this.poeWindow.isActive) {
+        if (!USE_COMPOSITOR_HOTKEYS && isActive === this.poeWindow.isActive) {
           if (isActive) {
             this.register()
           } else {
@@ -77,10 +88,12 @@ export class Shortcuts {
       if (!e.ctrlKey || !this.poeWindow.isActive || !this.stashScroll) return
 
       if (!isStashArea(e, this.poeWindow)) {
-        if (e.rotation > 0) {
-          uIOhook.keyTap(UiohookKey.ArrowRight)
-        } else if (e.rotation < 0) {
-          uIOhook.keyTap(UiohookKey.ArrowLeft)
+        const arrow = e.rotation > 0 ? 'ArrowRight' : 'ArrowLeft'
+        if (e.rotation === 0) return
+        if (IS_LABWC_WAYLAND) {
+          void tapKey(arrow, [])
+        } else {
+          uIOhook.keyTap(UiohookKey[arrow])
         }
       }
     })
@@ -125,16 +138,46 @@ export class Shortcuts {
     this.actions = actions.filter(action =>
       !duplicates.has(action.shortcut) ||
       action.action.type === 'toggle-overlay')
+
+    if (USE_COMPOSITOR_HOTKEYS) {
+      this.register() // only builds the handlers on this platform
+      const seen = new Set<string>()
+      this.poeWindow.setShortcuts(
+        this.actions
+          .filter((a) => a.action.type !== 'test-only')
+          .filter((a) => !seen.has(a.shortcut) && !!seen.add(a.shortcut))
+          .map((a) => ({ id: a.shortcut }))
+      )
+    }
+  }
+
+  private handleCompositorHotkey (shortcut: string) {
+    const entry = this.actions.find((a) => a.shortcut === shortcut)
+    const handler = this.handlers.get(shortcut)
+    if (!entry || !handler) return
+    // the hotkeys are read passively from the keyboard, so only act when it makes sense
+    const allowed =
+      this.poeWindow.isActive ||
+      (entry.action.type === 'toggle-overlay' && this.overlay.isInteractable)
+    if (!allowed) return
+    handler()
   }
 
   private register () {
+    this.handlers.clear()
     for (const entry of this.actions) {
-      const isOk = globalShortcut.register(shortcutToElectron(entry.shortcut), () => {
+      const handler = () => {
         if (this.logKeys) {
           this.logger.write(`debug [Shortcuts] Action type: ${entry.action.type}`)
         }
 
-        if (entry.keepModKeys) {
+        // On labwc the hotkeys are read passively from evdev, so nothing was
+        // grabbed and there is nothing to release. uIOhook's synthetic keys
+        // would also crash the process there (XSelectInput on the X focus
+        // window, which is PointerRoot when no X11 client has focus).
+        if (IS_LABWC_WAYLAND) {
+          // nothing to do
+        } else if (entry.keepModKeys) {
           const nonModKey = entry.shortcut.split(' + ').filter(key => !isModKey(key))[0]
           uIOhook.keyToggle(UiohookKey[nonModKey as UiohookKeyT], 'up')
         } else {
@@ -156,10 +199,13 @@ export class Shortcuts {
         } else if (entry.action.type === 'copy-item') {
           const { action } = entry
 
-          const pressPosition = screen.getCursorScreenPoint()
+          const pressPosition = this.poeWindow.getCursorPoint()
 
           this.clipboard.readItemText()
             .then(clipboard => {
+              if (IS_LABWC_WAYLAND) {
+                debugLog(`[Shortcuts] copy-item: clipboard ${clipboard.length} chars, popup at`, pressPosition)
+              }
               this.areaTracker.removeListeners()
               this.server.sendEventTo('last-active', {
                 name: 'MAIN->CLIENT::item-text',
@@ -168,7 +214,11 @@ export class Shortcuts {
               if (action.focusOverlay && this.overlay.wasUsedRecently) {
                 this.overlay.assertOverlayActive()
               }
-            }).catch(() => {})
+            }).catch((e) => {
+              if (IS_LABWC_WAYLAND) {
+                debugLog('[Shortcuts] copy-item failed:', e)
+              }
+            })
 
           pressKeysToCopyItemText(
             (entry.keepModKeys) ? entry.shortcut.split(' + ').filter(key => isModKey(key)) : undefined,
@@ -196,7 +246,11 @@ export class Shortcuts {
             })
           }).catch(() => {})
         }
-      })
+      }
+      this.handlers.set(entry.shortcut, handler)
+      if (USE_COMPOSITOR_HOTKEYS) continue
+
+      const isOk = globalShortcut.register(shortcutToElectron(entry.shortcut), handler)
 
       if (!isOk) {
         this.logger.write(`error [Shortcuts] Failed to register a shortcut "${entry.shortcut}". It is already registered by another application.`)
@@ -209,6 +263,7 @@ export class Shortcuts {
   }
 
   private unregister () {
+    if (USE_COMPOSITOR_HOTKEYS) return
     globalShortcut.unregisterAll()
   }
 }
@@ -227,6 +282,12 @@ function pressKeysToCopyItemText (pressedModKeys: string[] = [], showModsKey: st
     // to "Alt + any letter". They'll work with this line, but not if it's
     // commented out.
     keys = keys.filter(key => !pressedModKeys.includes(key))
+  }
+
+  if (USE_COMPOSITOR_HOTKEYS) {
+    // XTest events don't reach a native Wayland game; go through ydotool
+    void tapKey('C', keys)
+    return
   }
 
   for (const key of keys) {

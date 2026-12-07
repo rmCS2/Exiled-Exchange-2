@@ -2,19 +2,47 @@ import { Rectangle, Point, screen } from 'electron'
 import { uIOhook, UiohookMouseEvent } from 'uiohook-napi'
 import type { OverlayWindow } from './OverlayWindow'
 import type { ServerEvents } from '../server'
+import type { GameWindow } from './GameWindow'
+import { IS_LABWC_WAYLAND } from '../shortcuts/InputSynth'
+import { debugLog } from '../debug'
 
 export class WidgetAreaTracker {
   private holdKey!: string
   private from!: Point
   private area!: Rectangle
   private closeThreshold!: number
+  // labwc: the popup is shown while the hold key (Ctrl/Alt) is held and closes
+  // when it is released. Raw mouse tracking isn't available there.
+  private holdTracking = false
 
   constructor (
     private server: ServerEvents,
-    private overlay: OverlayWindow
+    private overlay: OverlayWindow,
+    private poeWindow?: GameWindow
   ) {
+    if (IS_LABWC_WAYLAND) {
+      this.poeWindow?.onModifierUp((name) => {
+        if (this.holdTracking && name === this.holdKey) {
+          debugLog(`[WidgetAreaTracker] ${name} released, closing popup`)
+          this.closeOnRelease()
+        }
+      })
+    }
     this.server.onEventAnyClient('OVERLAY->MAIN::track-area', (opts) => {
       this.holdKey = opts.holdKey
+
+      if (IS_LABWC_WAYLAND) {
+        this.removeListeners()
+        this.holdTracking = true
+        const held = this.poeWindow?.isModifierHeld(this.holdKey)
+        debugLog(`[WidgetAreaTracker] popup tracked, hold key ${this.holdKey} held: ${String(held)}`)
+        // already released by the time the popup arrived: close right away
+        if (held === false) {
+          this.closeOnRelease()
+        }
+        return
+      }
+
       if (process.platform === 'win32') {
         this.closeThreshold = opts.closeThreshold * opts.dpr
         this.from = screen.dipToScreenPoint(opts.from)
@@ -37,7 +65,17 @@ export class WidgetAreaTracker {
     })
   }
 
+  private closeOnRelease () {
+    this.holdTracking = false
+    if (this.overlay.isInteractable) return
+    this.server.sendEventTo('broadcast', {
+      name: 'MAIN->OVERLAY::hide-exclusive-widget',
+      payload: undefined
+    })
+  }
+
   removeListeners () {
+    this.holdTracking = false
     uIOhook.removeListener('mousemove', this.handleMouseMove)
     uIOhook.removeListener('mousedown', this.handleMouseDown)
   }

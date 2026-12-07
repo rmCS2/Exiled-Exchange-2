@@ -4,7 +4,6 @@ productName: "Awakened PoE Trade"
 npmRebuild: false
 toolsets:
   appimage: 1.0.3
-artifactBuildCompleted: "build/apprun-patch.test.mjs"
 files:
   - "package.json"
   - from: "dist"
@@ -24,6 +23,10 @@ win:
 linux:
   target:
   - "AppImage"
+appImage:
+  executableArgs:
+    - "--sandbox"
+    - "--no-updates"
 mac:
   target:
   - target: "dmg"

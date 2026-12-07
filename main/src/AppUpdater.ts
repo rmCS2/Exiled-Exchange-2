@@ -21,7 +21,9 @@ export class AppUpdater {
   constructor (
     private server: ServerEvents
   ) {
-    setInterval(this.check, 16 * 60 * 60 * 1000)
+    if (!process.argv.includes('--no-updates')) {
+      setInterval(this.check, 16 * 60 * 60 * 1000)
+    }
 
     this.server.onEventAnyClient('CLIENT->MAIN::user-action', ({ action }) => {
       if (action === 'check-for-update') {
@@ -60,6 +62,8 @@ export class AppUpdater {
   }
 
   checkAtStartup () {
+    // --no-updates: no automatic checks (a manual check from the UI still works)
+    if (process.argv.includes('--no-updates')) return
     if (!this._checkedAtStartup) {
       this._checkedAtStartup = true
       this.check()
