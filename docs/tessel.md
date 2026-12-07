@@ -1,11 +1,11 @@
 # Exiled Exchange 2 on Tessel DE
 
-This branch (`tessel-support`) runs [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2)
+This branch (`poe2-tessel`) runs [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2)
 (EE2) on [Tessel DE](https://github.com/GloriousEggroll/tessel-desktop) (compositor
 `tessel-wc`, a labwc fork) with Path of Exile 2 under Steam/Proton.
 
 It is based on the stable EE2 release (v0.16.3) and follows Kvan7's `master`
-branch. It is Tessel only: KDE Wayland support lives on the `wayland-support`
+branch. It is Tessel only: KDE Wayland support lives on the `poe2-kde-wayland`
 branch.
 
 Tested on Nobara 44 with Tessel, PoE2 through XWayland, a 2560x1440 monitor plus
