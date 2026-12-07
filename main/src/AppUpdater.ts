@@ -2,6 +2,10 @@ import { autoUpdater } from 'electron-updater'
 import type { ServerEvents } from './server'
 import type { UpdateInfo } from '../../ipc/types'
 
+// This is a Tessel build of Awakened PoE Trade. Updating from upstream would replace it
+// with the official X11 AppImage, so updates are off unless --allow-updates is passed.
+const NO_UPDATES = !process.argv.includes('--allow-updates')
+
 export class AppUpdater {
   private _checkedAtStartup = false
   private _info: UpdateInfo = { state: 'initial' }
@@ -21,7 +25,7 @@ export class AppUpdater {
   constructor (
     private server: ServerEvents
   ) {
-    if (!process.argv.includes('--no-updates')) {
+    if (!NO_UPDATES) {
       setInterval(this.check, 16 * 60 * 60 * 1000)
     }
 
@@ -38,7 +42,7 @@ export class AppUpdater {
 
     if (!autoUpdater.autoDownload || process.platform === 'darwin') {
       this.noAutoUpdatesReason = 'not-supported'
-    } else if (process.argv.includes('--no-updates')) {
+    } else if (NO_UPDATES) {
       autoUpdater.autoDownload = false
       this.noAutoUpdatesReason = 'disabled-by-flag'
     }
@@ -62,8 +66,8 @@ export class AppUpdater {
   }
 
   checkAtStartup () {
-    // --no-updates: no automatic checks (a manual check from the UI still works)
-    if (process.argv.includes('--no-updates')) return
+    // no automatic checks (a manual check from the UI still works)
+    if (NO_UPDATES) return
     if (!this._checkedAtStartup) {
       this._checkedAtStartup = true
       this.check()
