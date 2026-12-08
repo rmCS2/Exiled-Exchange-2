@@ -111,10 +111,10 @@ Proton). If you run the standalone client or another launcher, look it up with
 - `APT_POPUP_SIDE=left|right` side the price check docks to (default right).
 - `APT_GAME_APP_ID` overrides the game's app-id (default `steam_app_238960`).
 - `APT_WAYLAND_BACKEND=labwc|none` overrides desktop detection.
-- `APT_SEPARATE_PROCESSES=1` runs the GPU and network services as separate
-  processes again (they are merged into the main process to save memory).
-- `APT_GPU=1` (experimental) turns hardware rendering on; check for flicker or a
-  missing overlay first.
+- `APT_SEPARATE_PROCESSES=1` stops merging the network service (and, in software
+  mode, the GPU service) into the main process.
+- `APT_SOFTWARE=1` goes back to software rendering (GPU is the default); use it
+  if the overlay flickers, turns black or goes missing.
 
 ## Updating from upstream
 
