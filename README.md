@@ -1,52 +1,44 @@
-# ![Perfect Jewelers Orb](./renderer/public/images/jeweler.png) Exiled Exchange 2
+# ![Perfect Jewelers Orb](./renderer/public/images/jeweler.png) Exiled Exchange 2 (Tessel DE)
 
-[![GitHub Downloads (specific asset, latest release)](https://img.shields.io/github/downloads/kvan7/exiled-exchange-2/latest/Exiled-Exchange-2-Setup-0.16.3.exe?style=plastic&link=https%3A%2F%2Ftooomm.github.io%2Fgithub-release-stats%2F%3Fusername%3Dkvan7%26repository%3DExiled-Exchange-2)](https://tooomm.github.io/github-release-stats/?username=kvan7&repository=Exiled-Exchange-2)
-[![GitHub Tag](https://img.shields.io/github/v/tag/kvan7/exiled-exchange-2?style=plastic&label=latest%20version)](https://github.com/Kvan7/Exiled-Exchange-2/releases/latest)
-[![GitHub commits since latest release (branch)](https://img.shields.io/github/commits-since/kvan7/exiled-exchange-2/latest/dev?style=plastic)](https://github.com/Kvan7/Exiled-Exchange-2/commits/dev/)
-[![Translation status](https://translate.codeberg.org/widget/exiled-exchange-2/svg-badge.svg)](https://translate.codeberg.org/engage/exiled-exchange-2/)
+Fork of [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) that runs on Linux with the [Tessel DE](https://github.com/GloriousEggroll/tessel-desktop) Wayland desktop. It is a price checking overlay for **Path of Exile 2** running through Steam/Proton.
 
-> **Tessel DE fork.** This branch (`poe2-tessel`) runs Exiled Exchange 2 on Linux with the Tessel desktop. Setup, requirements and known limitations are in [docs/tessel.md](./docs/tessel.md). It follows the stable `master` releases of Exiled Exchange 2.
+This branch (`poe2-tessel`) follows the stable `master` releases of Exiled Exchange 2 and only adds Wayland/Tessel support. Tested on Nobara 44 with Tessel.
 
-Path of Exile 2 overlay program for price checking items, among many other loved features.
+## Getting started
 
-Fork of [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade).
+1. Download the AppImage from the [latest `poe2-v` release](https://github.com/rmCS2/poe-trade-tessel-wayland/releases) (current: `poe2-v0.1`).
+2. Install the requirements and add the window rule to your Tessel config.
+3. Start Path of Exile 2 from Steam.
 
-The ONLY official download sites are <https://kvan7.github.io/Exiled-Exchange-2/download> or <https://github.com/Kvan7/Exiled-Exchange-2/releases>, any other locations are not official and may be malicious.
+Requirements, the window rule, known limitations and troubleshooting are all in **[docs/tessel.md](./docs/tessel.md)**.
 
-## Moving from POE1/Awakened PoE Trade
+The other branches of this repository:
 
-1. Download latest release from [releases](https://github.com/Kvan7/exiled-exchange-2/releases)
-2. Run installer
-3. Run Exiled Exchange 2
-4. Launch PoE2 to generate correct files
-5. Quit PoE2 and EE2 after seeing the banner popup that EE2 loaded
-6. Copy `apt-data` from `%APPDATA%\awakened-poe-trade` to `%APPDATA%\exiled-exchange-2` to copy your previous settings
-  - Resulting directory structure should look like this:
-  - `%APPDATA%\exiled-exchange-2\apt-data\`
-    - `config.json`
-7. Edit `config.json` and change the value of "windowTitle": "Path of Exile" to instead be "Path of Exile 2", otherwise it will open only for poe1
-8. Start Exiled Exchange 2 and PoE2
+- `poe1-tessel`: Awakened PoE Trade for Path of Exile 1 on Tessel
+- `poe2-kde-wayland`: Exiled Exchange 2 for Path of Exile 2 on KDE Wayland
 
-## FAQ
+> The upstream installer and download page (Windows) are not for this fork. Use the AppImage from this repository.
 
-<https://kvan7.github.io/Exiled-Exchange-2/faq>
+## Using Exiled Exchange 2
+
+The overlay itself works like upstream, so the [upstream FAQ](https://kvan7.github.io/Exiled-Exchange-2/faq) and docs apply. Wayland-specific differences are listed under "Known limitations" in [docs/tessel.md](./docs/tessel.md).
 
 ## Tool showcase
 
-| Gem                                                | Rare                                                 | Unique                                                   | Currency                                                     |
-| -------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------ |
-| ![Gem Check](./docs/reference-images/GemCheck.png) | ![Rare Check](./docs/reference-images/RareCheck.png) | ![Unique Check](./docs/reference-images/UniqueCheck.png) | ![Currency Check](./docs/reference-images/CurrencyCheck.png) |
+| Gem | Rare | Unique |
+| --- | --- | --- |
+| ![Gem Check](./docs/reference-images/GemCheck.png) | ![Rare Check](./docs/reference-images/RareCheck.png) | ![Unique Check](./docs/reference-images/UniqueCheck.png) |
 
-### Development
+## Development
 
-See [DEVELOPING.md](./DEVELOPING.md)
+See [DEVELOPING.md](./DEVELOPING.md) and the build steps in [docs/tessel.md](./docs/tessel.md#build-from-source).
 
-### Acknowledgments
+## Acknowledgments
 
-- [awakened-poe-trade](https://github.com/SnosMe/awakened-poe-trade)
+- [Kvan7/Exiled-Exchange-2](https://github.com/Kvan7/Exiled-Exchange-2), the app this is forked from
+- [SnosMe/awakened-poe-trade](https://github.com/SnosMe/awakened-poe-trade), which Exiled Exchange 2 is forked from
+- [GloriousEggroll/tessel-desktop](https://github.com/GloriousEggroll/tessel-desktop)
 - [libuiohook](https://github.com/kwhat/libuiohook)
 - [RePoE](https://github.com/brather1ng/RePoE)
 - [poeprices.info](https://www.poeprices.info/)
 - [poe.ninja](https://poe.ninja/)
-
-![graph](https://i.imgur.com/MATqhv7.png)
