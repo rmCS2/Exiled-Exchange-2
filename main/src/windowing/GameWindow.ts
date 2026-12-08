@@ -69,6 +69,15 @@ export class GameWindow extends EventEmitter {
           window?.setIgnoreMouseEvents(true)
           window?.setAlwaysOnTop(true, 'screen-saver')
           window?.showInactive()
+          // The window rule resizes the window, but on Wayland the client can end up
+          // keeping its own 800x600 size. Ask again once it is mapped.
+          const fit = () => {
+            if (!window || window.isDestroyed()) return
+            window.setBounds(tracker.bounds)
+            debugLog('[GameWindow] window bounds', window.getBounds())
+          }
+          setTimeout(fit, 150)
+          setTimeout(fit, 600)
           this.attachCb?.(true)
         } else {
           window?.hide()
