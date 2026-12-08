@@ -1,29 +1,37 @@
-# ![Awakener's Orb](https://web.poecdn.com/image/Art/2DItems/Currency/TransferOrb.png) Awakened PoE Trade
+# ![Awakener's Orb](https://web.poecdn.com/image/Art/2DItems/Currency/TransferOrb.png) Awakened PoE Trade (Tessel DE)
 
-[![](https://user-images.githubusercontent.com/4292308/153364874-dde23599-278c-4350-8d86-dadbc4b978b3.svg)](https://somsubhra.github.io/github-release-stats/?username=SnosMe&repository=awakened-poe-trade)
-[![](https://user-images.githubusercontent.com/4292308/153364769-e4fe1e82-1bbc-46ac-8a3c-f5a98a5667cc.svg)](https://patreon.com/awakened_poe_trade)
-[![](https://user-images.githubusercontent.com/4292308/153364565-7a545d26-e617-4a33-a919-ff90d8feda3d.svg)](https://github.com/SnosMe/awakened-poe-trade/issues/22)
+Fork of [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade) that runs on Linux with the [Tessel DE](https://github.com/GloriousEggroll/tessel-desktop) Wayland desktop. It is a price checking overlay for **Path of Exile 1** running through Steam/Proton.
 
+This branch (`poe1-tessel`) follows the stable `master` releases of Awakened PoE Trade and only adds Wayland/Tessel support. Tested on Nobara 44 with Tessel.
 
-> **Tessel DE fork.** This branch (`poe1-tessel`) runs Awakened PoE Trade on Linux with the Tessel desktop. Setup, requirements and known limitations are in [docs/tessel.md](./docs/tessel.md). It follows the stable `master` releases of Awakened PoE Trade.
+## Getting started
 
-➡ [Download for Windows & Linux](https://snosme.github.io/awakened-poe-trade/download) ⬅
+1. Download the AppImage from the [latest `poe1-v` release](https://github.com/rmCS2/poe-trade-tessel-wayland/releases) (current: `poe1-v0.1`).
+2. Install the requirements and add the window rule to your Tessel config.
+3. Start Path of Exile 1 from Steam.
+
+Requirements, the window rule, known limitations and troubleshooting are all in **[docs/tessel.md](./docs/tessel.md)**.
+
+The other branches of this repository:
+
+- `poe2-tessel`: Exiled Exchange 2 for Path of Exile 2 on Tessel
+- `poe2-kde-wayland`: Exiled Exchange 2 for Path of Exile 2 on KDE Wayland
 
 ## Tool showcase
 
-| Gem | Rare | Unique | Currency |
-|-----|------|--------|----------|
-| ![](https://i.imgur.com/LTsH2DZ.png) | ![](https://i.imgur.com/2XL5Wl8.png) | ![](https://i.imgur.com/UTV6prE.png) | ![](https://i.imgur.com/dQ9Sns6.png) |
+| Gem | Rare | Unique |
+|-----|------|--------|
+| ![](https://i.imgur.com/LTsH2DZ.png) | ![](https://i.imgur.com/2XL5Wl8.png) | ![](https://i.imgur.com/UTV6prE.png) |
 
-### Development
+## Development
 
-See [DEVELOPING.md](./DEVELOPING.md)
+See [DEVELOPING.md](./DEVELOPING.md) and the build steps in [docs/tessel.md](./docs/tessel.md#build-from-source).
 
-### Acknowledgments
+## Acknowledgments
 
+- [SnosMe/awakened-poe-trade](https://github.com/SnosMe/awakened-poe-trade), the app this is forked from
+- [GloriousEggroll/tessel-desktop](https://github.com/GloriousEggroll/tessel-desktop)
 - [libuiohook](https://github.com/kwhat/libuiohook)
 - [RePoE](https://github.com/brather1ng/RePoE)
 - [poeprices.info](https://www.poeprices.info/)
 - [poe.ninja](https://poe.ninja/)
-
-![](https://i.imgur.com/MATqhv7.png)

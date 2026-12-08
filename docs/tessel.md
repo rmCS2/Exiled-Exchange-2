@@ -10,11 +10,9 @@ The same repository also holds the Path of Exile 2 versions: `poe2-tessel` (Exil
 Exchange 2 on Tessel) and `poe2-kde-wayland` (Exiled Exchange 2 on KDE Wayland).
 Releases for this branch are tagged `poe1-v...`.
 
-> **Status: not yet tested on Path of Exile 1.** It typechecks and builds, but the
-> behaviour listed below was verified on the Path of Exile 2 version only. Expect
-> to adjust a few things (the game's app-id, the window rule, chat shortcuts).
+Tested on Nobara 44 with Tessel, Path of Exile 1 on Steam/Proton.
 
-## What should work
+## What works
 
 - Price check hotkey (hold to show, closes when the hold key is released)
 - Locked price check and the Shift+Space overlay (clickable); Esc or Shift+Space closes it
@@ -31,8 +29,9 @@ Releases for this branch are tagged `poe1-v...`.
 
 ## Install
 
-1. Get the AppImage from the GitHub **Actions** tab (latest "Build AppImage (Tessel)"
-   run, under Artifacts), or from Releases if one is published.
+1. Get the AppImage from the [Releases](https://github.com/rmCS2/poe-trade-tessel-wayland/releases)
+   page (`poe1-v0.1` or newer). Builds of the latest commit are also on the GitHub
+   **Actions** tab (latest "Build AppImage (Tessel)" run, under Artifacts).
 2. `chmod +x Awakened*.AppImage` and run it. If it complains about `libfuse`, run it
    with `--appimage-extract-and-run`.
 3. Add the window rule below, then start Path of Exile.
