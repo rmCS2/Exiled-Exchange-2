@@ -33,7 +33,7 @@ export class OverlayWindow {
       icon: path.join(__dirname, process.env.STATIC!, 'icon.png'),
       ...OVERLAY_WINDOW_OPTS,
       ...(IS_LABWC_WAYLAND
-        ? { focusable: false, skipTaskbar: true, hasShadow: false }
+        ? { focusable: false, skipTaskbar: true, hasShadow: false, backgroundColor: '#00000000' }
         : {}),
       width: 800,
       height: 600,
