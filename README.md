@@ -6,7 +6,7 @@ This branch (`poe1-tessel`) follows the stable `master` releases of Awakened PoE
 
 ## Getting started
 
-1. Download the AppImage from the [latest `poe1-v` release](https://github.com/rmCS2/poe-trade-tessel-wayland/releases) (current: `poe1-v3.30-1`).
+1. Download the AppImage from the [latest `poe1-v` release](https://github.com/rmCS2/poe-trade-tessel-wayland/releases) (current: `poe1-v3.30-0.1`).
 2. Install the requirements and add the window rule to your Tessel config.
 3. Start Path of Exile 1 from Steam.
 
