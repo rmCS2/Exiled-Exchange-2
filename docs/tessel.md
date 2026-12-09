@@ -29,9 +29,9 @@ a second one.
 ## Install
 
 1. Get the AppImage from the [Releases](https://github.com/rmCS2/poe-trade-tessel-wayland/releases)
-   page (`poe2-v0.1` or newer). Builds of the latest commit are also on the GitHub
+   page (`poe2-v0.5.5-1` or newer). Builds of the latest commit are also on the GitHub
    **Actions** tab (latest "Build AppImage" run, under Artifacts).
-2. `chmod +x "Exiled Exchange 2-*.AppImage"` and run it. If it complains about
+2. `chmod +x "Exiled-Exchange-2-Tessel-*.AppImage"` and run it. If it complains about
    `libfuse`, run it with `--appimage-extract-and-run`.
 3. Add the window rule below, then start PoE2.
 
