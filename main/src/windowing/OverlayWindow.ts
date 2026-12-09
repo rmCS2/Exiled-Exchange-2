@@ -1,5 +1,5 @@
 import path from 'path'
-import { BrowserWindow, dialog, shell, Menu, WebContents } from 'electron'
+import { BrowserWindow, dialog, shell, Menu, screen, WebContents } from 'electron'
 import { OVERLAY_WINDOW_OPTS } from 'electron-overlay-window'
 import type { ServerEvents } from '../server'
 import type { Logger } from '../RemoteLogger'
@@ -35,8 +35,8 @@ export class OverlayWindow {
       ...(IS_LABWC_WAYLAND
         ? { focusable: false, skipTaskbar: true, hasShadow: false, backgroundColor: '#00000000' }
         : {}),
-      width: 800,
-      height: 600,
+      width: IS_LABWC_WAYLAND ? screen.getPrimaryDisplay().bounds.width : 800,
+      height: IS_LABWC_WAYLAND ? screen.getPrimaryDisplay().bounds.height : 600,
       webPreferences: {
         allowRunningInsecureContent: false,
         webviewTag: true,
