@@ -2,6 +2,7 @@ publish:
   - "github"
 productName: "Awakened PoE Trade"
 npmRebuild: false
+electronLanguages: ["en-US"]
 toolsets:
   appimage: 1.0.3
 files:
