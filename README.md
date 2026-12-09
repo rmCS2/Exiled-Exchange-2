@@ -17,6 +17,14 @@ The other branches of this repository:
 - `poe2-tessel`: Exiled Exchange 2 for Path of Exile 2 on Tessel
 - `poe2-kde-wayland`: Exiled Exchange 2 for Path of Exile 2 on KDE Wayland
 
+## Rendering
+
+The overlay uses software rendering. On Tessel, the overlay window is now created
+at the size of the primary display instead of 800x600, which fixes a dark, shadowed
+square that could appear over the game.
+
+The Tessel window rule is still required (see [docs/tessel.md](./docs/tessel.md)).
+
 ## Tool showcase
 
 | Gem | Rare | Unique |
