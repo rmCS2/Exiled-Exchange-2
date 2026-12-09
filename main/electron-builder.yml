@@ -5,6 +5,7 @@ publish:
     releaseType: release
 productName: "Exiled Exchange 2"
 npmRebuild: false
+electronLanguages: ["en-US"]
 files:
   - "package.json"
   - from: "dist"
