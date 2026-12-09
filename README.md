@@ -4,8 +4,8 @@ Linux Wayland ports of two Path of Exile trade overlays, built for the [Tessel D
 
 | Branch | Game | App | Desktop | Status |
 | --- | --- | --- | --- | --- |
-| [`poe2-tessel`](https://github.com/rmCS2/poe-trade-tessel-wayland/tree/poe2-tessel) | Path of Exile 2 | [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) | Tessel DE | Working, tested |
 | [`poe1-tessel`](https://github.com/rmCS2/poe-trade-tessel-wayland/tree/poe1-tessel) | Path of Exile 1 | [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade) | Tessel DE | Working, tested |
+| [`poe2-tessel`](https://github.com/rmCS2/poe-trade-tessel-wayland/tree/poe2-tessel) | Path of Exile 2 | [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) | Tessel DE | Working, tested |
 | [`poe2-kde-wayland`](https://github.com/rmCS2/poe-trade-tessel-wayland/tree/poe2-kde-wayland) | Path of Exile 2 | [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) | KDE Plasma (Wayland) | Older, KDE only |
 
 Both Tessel branches are tested on Nobara 44 with Tessel, running the game through Steam/Proton.
