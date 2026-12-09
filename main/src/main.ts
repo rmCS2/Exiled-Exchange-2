@@ -20,10 +20,10 @@ if (!app.requestSingleInstanceLock()) {
   app.exit()
 }
 
-// On Tessel, render on the GPU by default. Set APT_SOFTWARE=1 to go back to
-// software rendering if the overlay flickers or its background turns black.
-const USE_GPU = IS_LABWC_WAYLAND && !process.env.APT_SOFTWARE
-if (process.platform !== 'darwin' && !USE_GPU) {
+// APT_GPU=1 (Tessel only): experiment with hardware rendering instead of the
+// software compositor, which could lower CPU and memory use.
+const TRY_GPU = IS_LABWC_WAYLAND && !!process.env.APT_GPU
+if (process.platform !== 'darwin' && !TRY_GPU) {
   app.disableHardwareAcceleration()
 }
 
@@ -33,10 +33,11 @@ if (process.platform !== 'darwin' && !USE_GPU) {
 if (IS_LABWC_WAYLAND) {
   app.commandLine.appendSwitch('force-device-scale-factor', '1')
 
-  // Run the network service (and the GPU service, in software mode) inside the
-  // main process to save memory. APT_SEPARATE_PROCESSES=1 turns this off.
-  if (!process.env.APT_SEPARATE_PROCESSES) {
-    if (!USE_GPU) app.commandLine.appendSwitch('in-process-gpu')
+  // Run the GPU and network services inside the main process instead of as two
+  // extra processes (saves a few tens of MB). Set APT_SEPARATE_PROCESSES=1 to
+  // turn this off if it causes flicker or crashes.
+  if (!process.env.APT_SEPARATE_PROCESSES && !TRY_GPU) {
+    app.commandLine.appendSwitch('in-process-gpu')
     app.commandLine.appendSwitch('enable-features', 'NetworkServiceInProcess2')
   }
 }
