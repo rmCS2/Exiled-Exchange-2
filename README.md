@@ -23,6 +23,14 @@ The other branches of this repository:
 
 The overlay itself works like upstream, so the [upstream FAQ](https://kvan7.github.io/Exiled-Exchange-2/faq) and docs apply. Wayland-specific differences are listed under "Known limitations" in [docs/tessel.md](./docs/tessel.md).
 
+## Rendering
+
+The overlay uses software rendering. On Tessel, the overlay window is now created
+at the size of the primary display instead of 800x600, which fixes a dark, shadowed
+square that could appear over the game.
+
+The Tessel window rule is still required (see [docs/tessel.md](./docs/tessel.md)).
+
 ## Tool showcase
 
 | Gem | Rare | Unique |
