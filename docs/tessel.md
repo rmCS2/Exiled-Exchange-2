@@ -127,9 +127,16 @@ git log --oneline HEAD..upstream/master    # empty = nothing new
 git merge upstream/master
 ```
 
-Expect conflicts only in `main/package.json` and `main/package-lock.json`: keep our
-`electron` (43.x), take upstream's for the rest, then run `npm install` in `main/`
-to rebuild the lockfile.
+Where conflicts can appear:
+
+- `main/package.json`, `main/package-lock.json`: keep our `electron` (43.x), take
+  upstream's for the rest, then run `npm install` in `main/` to rebuild the lockfile.
+- `main/electron-builder.yml`: keep our `appImage` block and the removed
+  `artifactBuildCompleted` line.
+- `main/src/` files we edit (`Shortcuts.ts`, `GameWindow.ts` and `OverlayWindow.ts`
+  most likely; also `main.ts`, `AppUpdater.ts`, `HostClipboard.ts`, `text-box.ts`,
+  `WidgetAreaTracker.ts`): keep both sides' changes.
+- If upstream edits the AppRun patch or its test (both deleted here), keep them deleted.
 
 ## Differences from stock APT
 

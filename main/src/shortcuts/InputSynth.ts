@@ -1,5 +1,6 @@
 import { spawn, ChildProcess } from 'child_process'
 import fs from 'fs'
+import { debugLog } from '../debug'
 
 export type WaylandBackend = 'labwc' | null
 
@@ -141,7 +142,7 @@ function getHelper(): ChildProcess | undefined {
   }
   const sock = findSocket()
   if (!sock) {
-    console.log('[InputSynth] no ydotoold socket found, using slow path')
+    console.warn('[InputSynth] no ydotoold socket found, using slow path')
     helperBroken = true
     return undefined
   }
@@ -149,7 +150,7 @@ function getHelper(): ChildProcess | undefined {
     stdio: ['pipe', 'ignore', 'inherit']
   })
   child.on('error', (e) => {
-    console.log('[InputSynth] helper failed:', e.message)
+    console.warn('[InputSynth] helper failed:', e.message)
     helperBroken = true
     helper = undefined
   })
@@ -159,7 +160,7 @@ function getHelper(): ChildProcess | undefined {
   child.stdin?.on('error', () => {})
   helper = child
   if (!loggedPath) {
-    console.log('[InputSynth] fast path via', sock)
+    debugLog('[InputSynth] fast path via', sock)
     loggedPath = true
   }
   return child

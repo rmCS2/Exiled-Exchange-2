@@ -4,6 +4,7 @@ import type { ChildProcess } from 'child_process'
 import fs from 'fs'
 import { NAME_TO_EVDEV } from './InputSynth'
 import type { HotkeyDef } from '../windowing/CompositorTracker'
+import { debugLog } from '../debug'
 
 /**
  * Passive global hotkeys for compositors without a shortcut API (labwc).
@@ -116,7 +117,7 @@ export class EvdevHotkeys extends EventEmitter {
     const proc = spawn('cat', [path], { stdio: ['ignore', 'pipe', 'pipe'] })
     const dev: Device = { proc, held: new Set() }
     this.devices.set(path, dev)
-    console.log(`[EvdevHotkeys] reading ${path} (${name})`)
+    debugLog(`[EvdevHotkeys] reading ${path} (${name})`)
 
     let pending = Buffer.alloc(0)
     proc.stdout?.on('data', (chunk: Buffer) => {
