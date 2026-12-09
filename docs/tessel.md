@@ -30,7 +30,7 @@ Tested on Nobara 44 with Tessel, Path of Exile 1 on Steam/Proton.
 ## Install
 
 1. Get the AppImage from the [Releases](https://github.com/rmCS2/poe-trade-tessel-wayland/releases)
-   page (`poe1-v0.1` or newer). Builds of the latest commit are also on the GitHub
+   page (`poe1-v3.30-1` or newer). Builds of the latest commit are also on the GitHub
    **Actions** tab (latest "Build AppImage (Tessel)" run, under Artifacts).
 2. `chmod +x Awakened*.AppImage` and run it. If it complains about `libfuse`, run it
    with `--appimage-extract-and-run`.

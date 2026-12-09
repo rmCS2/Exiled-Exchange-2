@@ -24,6 +24,7 @@ linux:
   target:
   - "AppImage"
 appImage:
+  artifactName: "Awakened-PoE-Trade-Tessel-3.30-1.AppImage"
   executableArgs:
     - "--sandbox"
     - "--no-updates"
