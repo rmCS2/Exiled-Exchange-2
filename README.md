@@ -12,7 +12,7 @@ Both Tessel branches are tested on Nobara 44 with Tessel, running the game throu
 
 ## Getting a build
 
-Download the AppImage from the [Releases](https://github.com/rmCS2/poe-trade-tessel-wayland/releases) page. Releases are tagged per game: `poe1-v*` for Path of Exile 1 and `poe2-v*` for Path of Exile 2 (both start at `v0.1`). Then follow `docs/tessel.md` on that branch for the requirements (`wlrctl`, `wl-clipboard`, `ydotoold`, `input` group) and the window rule Tessel needs.
+Download the AppImage from the [Releases](https://github.com/rmCS2/poe-trade-tessel-wayland/releases) page. Releases are tagged per game: `poe1-v*` for Path of Exile 1 and `poe2-v*` for Path of Exile 2, named by game version and release number. Then follow `docs/tessel.md` on that branch for the requirements (`wlrctl`, `wl-clipboard`, `ydotoold`, `input` group) and the window rule Tessel needs.
 
 ## How the branches relate
 
