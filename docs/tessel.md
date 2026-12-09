@@ -104,10 +104,10 @@ overlay's app-id is `exiled-exchange-2`. `skipTaskbar` also hides it from
 - `EE2_POPUP_SIDE=left|right` side the price check docks to (default right).
 - `EE2_POE_APP_ID` overrides the game's app-id (default `steam_app_2694490`).
 - `EE2_WAYLAND_BACKEND=labwc|none` overrides desktop detection.
-- `EE2_SEPARATE_PROCESSES=1` stops merging the network service (and, in software
-  mode, the GPU service) into the main process.
-- `EE2_SOFTWARE=1` goes back to software rendering (GPU is the default); use it
-  if the overlay flickers, turns black or goes missing.
+- `EE2_SEPARATE_PROCESSES=1` runs the GPU and network services as separate
+  processes again (EE2 merges them into the main process to save memory).
+- `EE2_GPU=1` (experimental) turns hardware rendering on; check for flicker or a
+  missing overlay first.
 
 ## Updating from upstream
 
